@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your member dashboard · Close the Gap</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="banner">Hackathon prototype in TEST MODE. Independent student project, not affiliated with or endorsed by Make the Road New York.</div>
+<div class="wrap">
+  <header class="top"><a class="logo" href="/" style="text-decoration:none;color:inherit">Close the <span>Gap</span></a><span class="pill good">Members only</span></header>
+
+  <div id="welcome" class="welcome" style="display:none"></div>
+
+  <section>
+    <div class="label" id="since"></div>
+    <h1 id="hello">Loading your dashboard…</h1>
+    <p class="lede" id="levelLine"></p>
+  </section>
+
+  <section class="grid g3">
+    <div class="card"><div class="label">You've given</div><div class="stat" id="given">–</div><div class="note" id="givenNote"></div></div>
+    <div class="card"><div class="label">Matched for you</div><div class="stat" id="matched">–</div><div class="note">Extra dollars unlocked by your gifts</div></div>
+    <div class="card"><div class="label">Your circle brings in</div><div class="stat" id="circleAmt">–</div><div class="note" id="circleNote"></div></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card" id="taxCard">
+      <div class="label">Your 2026 tax room · deadline Dec 31</div>
+      <h2 id="taxHead">–</h2>
+      <div class="bar good"><div id="taxBar" style="width:0"></div></div>
+      <p class="note" id="taxNote"></p>
+    </div>
+    <div class="card">
+      <div class="label">Invite friends · grow your circle</div>
+      <h3>Every friend who joins counts toward Champion</h3>
+      <div class="copy"><input id="link" readonly><button id="copyBtn">Copy</button></div>
+      <p class="note" id="circleList"></p>
+    </div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <div class="label">Your level and perks</div>
+      <div class="perks" id="levels"></div>
+      <p class="note" id="nextLevel"></p>
+    </div>
+    <div class="card">
+      <div class="label">Members together</div>
+      <h3 id="together">–</h3>
+      <div class="bar"><div id="togetherBar" style="width:0"></div></div>
+      <p class="note" id="togetherNote"></p>
+      <div class="label" style="margin-top:20px">Recent gifts</div>
+      <div id="gifts" class="small"></div>
+    </div>
+  </section>
+
+  <footer>Keep this page's link private: it's your personal member link. Financial data from <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a>. Tax info is general, not tax advice.</footer>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const usd = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 });
+const token = location.pathname.split("/").pop();
+const qs = new URLSearchParams(location.search);
+
+async function load() {
+  const [me, levels, prog, gap] = await Promise.all([
+    fetch("/api/me/" + token).then((r) => r.json()),
+    fetch("/api/levels").then((r) => r.json()),
+    fetch("/api/progress").then((r) => r.json()),
+    fetch("/api/gap").then((r) => r.json()).catch(() => ({})),
+  ]);
+  if (me.error) { $("hello").textContent = "We couldn't find that membership."; return; }
+  const first = me.name.split(" ")[0];
+  if (qs.get("welcome")) {
+    const m = Number(qs.get("matched") || 0);
+    $("welcome").style.display = "block";
+    $("welcome").innerHTML = `<b>Welcome, ${first}!</b> Your membership is active${m ? ` and your first gift was matched with ${usd(m)}` : ""}. Bookmark this page. It's your private dashboard.`;
+    history.replaceState(null, "", location.pathname);
+  }
+  $("since").textContent = `Member since ${new Date(me.member_since).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`;
+  $("hello").textContent = `Hi ${first}, you're a ${me.level.name}.`;
+  $("levelLine").textContent = me.monthly_amount ? `${usd(me.monthly_amount)} a month · ${me.months_giving} month${me.months_giving === 1 ? "" : "s"} of giving` : "";
+  $("given").textContent = usd(me.total_given);
+  $("givenNote").textContent = `${me.months_giving} monthly gift${me.months_giving === 1 ? "" : "s"}`;
+  $("matched").textContent = usd(me.total_matched);
+  $("circleAmt").innerHTML = `${usd(me.circle.monthly_from_circle)}<small>/mo</small>`;
+  $("circleNote").textContent = `${me.circle.active} of ${me.circle.count} friend${me.circle.count === 1 ? "" : "s"} you invited still giving`;
+
+  const t = me.tax;
+  if (t.filing_status === "itemizer") {
+    $("taxHead").textContent = `${usd(t.given_this_year)} given in 2026`;
+    $("taxNote").textContent = t.note;
+  } else {
+    $("taxHead").textContent = t.deductible_room_left > 0 ? `${usd(t.deductible_room_left)} left to deduct` : "You've maxed out your 2026 deduction 🎉";
+    $("taxBar").style.width = Math.min(100, (t.given_this_year / t.cap) * 100) + "%";
+    $("taxNote").textContent = `${usd(t.given_this_year)} of your ${usd(t.cap)} non-itemizer deduction used. Give by Dec 31, 2026 to count. ${t.note}`;
+  }
+
+  $("link").value = `${location.origin}/?ref=${me.referral_code}`;
+  $("copyBtn").onclick = () => { navigator.clipboard?.writeText($("link").value); $("copyBtn").textContent = "Copied"; };
+  $("circleList").textContent = me.circle.count ? "Your circle: " + me.circle.members.map((m) => m.first_name).join(", ") : "No one yet. Share your link to start your circle.";
+
+  const idx = levels.findIndex((l) => l.name === me.level.name);
+  $("levels").innerHTML = levels.map((l, i) => `<div class="perk ${i === idx ? "current" : i > idx ? "locked" : ""}"><div class="dot">${i <= idx ? "✓" : i + 1}</div><div><b>${l.name}</b> <span class="muted small">· ${l.rule}</span><div class="small">${l.perk}</div></div></div>`).join("");
+  $("nextLevel").textContent = me.level.next ? `Next: ${me.level.next}.` : "You've unlocked every level. Thank you!";
+
+  if (!prog.error) {
+    const goal = 1000000;
+    $("together").textContent = `${prog.members_active} members give ${usd(prog.annualized_recurring)} a year`;
+    $("togetherBar").style.width = Math.min(100, (prog.annualized_recurring / goal) * 100).toFixed(1) + "%";
+    $("togetherNote").textContent = gap.revenue_drop_from_peak
+      ? `Toward a first goal of $1M/year. Make the Road's revenue is down $${(gap.revenue_drop_from_peak / 1e6).toFixed(1)}M from its ${gap.peak_year} peak.`
+      : "Toward a first goal of $1M/year.";
+  }
+  $("gifts").innerHTML = me.recent_gifts.map((g) => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${new Date(g.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span><span>${usd(g.amount)}${g.matched ? ` <span class="pill good">+${usd(g.matched)} match</span>` : ""}</span></div>`).join("");
+}
+load();
+</script>
+</body>
+</html>
