@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff · Close the Gap</title>
+<style>
+  :root { --ink:#121417; --paper:#f4f2ec; --card:#fff; --line:#e3dfd5; --yellow:#ffc72c; --muted:#6b6f76; --red:#c0392b; --amber:#b7791f; --green:#1f7a4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--paper); color:var(--ink); }
+  .banner { background:#000; color:#fff; font-size:13px; text-align:center; padding:8px; }
+  header { background:var(--ink); color:#fff; padding:18px 0; }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 20px; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; }
+  header b { font-size:18px; letter-spacing:.02em; } header b span { color:var(--yellow); }
+  .pill { background:var(--yellow); color:var(--ink); font-weight:700; font-size:12px; padding:4px 10px; border-radius:999px; }
+  h2 { font-size:20px; margin:28px 0 10px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:20px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .kpi b { display:block; font-size:26px; }
+  .kpi.hl { background:var(--yellow); border-color:var(--yellow); }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; gap:16px; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .bars { display:flex; align-items:flex-end; gap:10px; height:180px; margin-top:12px; border-bottom:1px solid var(--line); }
+  .bar { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; }
+  .stack { width:100%; max-width:56px; display:flex; flex-direction:column-reverse; border-radius:6px 6px 0 0; overflow:hidden; }
+  .seg-m { background:var(--ink); } .seg-o { background:var(--yellow); }
+  .bar small { font-size:11px; color:var(--muted); margin-top:4px; }
+  .bar .val { font-size:11px; font-weight:700; margin-bottom:4px; }
+  .labels { display:flex; gap:10px; } .labels div { flex:1; text-align:center; font-size:11px; color:var(--muted); padding-top:6px; }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  .assistant { background:var(--ink); color:#fff; }
+  .assistant .muted { color:#b9bcc2; }
+  .alert { border-left:4px solid var(--amber); background:#1d2025; padding:10px 12px; border-radius:8px; margin-top:10px; font-size:14px; }
+  .alert.high { border-color:var(--red); }
+  .alert .who { font-weight:700; }
+  .tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; }
+  .tag.high { background:var(--red); color:#fff; } .tag.medium { background:var(--amber); color:#fff; }
+  .prompt { background:#1d2025; border:1px dashed #444; border-radius:8px; padding:10px; font-size:13px; margin-top:8px; cursor:pointer; }
+  .prompt:hover { border-color:var(--yellow); }
+  .nudge { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; }
+  .nudge p { white-space:pre-wrap; margin:6px 0; font-size:14px; }
+  .nudge button { background:var(--ink); color:#fff; border:0; border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:600; }
+  .status { font-size:11px; font-weight:700; text-transform:uppercase; }
+  .status.approved { color:var(--green); } .status.draft { color:var(--amber); }
+  footer { margin:40px 0 24px; font-size:12px; color:var(--muted); }
+  .err { color:var(--red); }
+</style>
+</head>
+<body>
+<div class="banner">Hackathon prototype in TEST MODE: staff view. Test donors only; no real donor data. Not affiliated with or endorsed by Make the Road New York.</div>
+<header><div class="wrap"><b>CLOSE THE GAP · <span>Staff</span></b><span class="pill" id="updated">Loading…</span></div></header>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="muted" id="gap-src" style="margin-top:8px"></div>
+
+  <div class="grid">
+    <section>
+      <h2>Giving intake · last 6 months</h2>
+      <div class="card">
+        <div class="muted">Dollars received per month (before match).</div>
+        <div class="bars" id="bars"></div>
+        <div class="labels" id="bar-labels"></div>
+        <div class="legend"><span><i style="background:var(--ink)"></i>Monthly gifts</span><span><i style="background:var(--yellow)"></i>One-time gifts</span></div>
+        <table id="intake-table"></table>
+      </div>
+
+      <h2>Nudge drafts for review</h2>
+      <div class="card">
+        <div class="muted">Claude writes these through the MCP connector (<code>save_nudge_draft</code>). Nothing is sent until a staff member approves.</div>
+        <div id="nudges"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Assistant</h2>
+      <div class="card assistant">
+        <div id="digest"></div>
+        <div id="alerts"></div>
+        <h3 style="font-size:14px;margin:18px 0 0">Ask Claude (MCP connector)</h3>
+        <div class="muted">Click to copy a request, then paste it into Claude with the Close the Gap connector turned on.</div>
+        <div class="prompt">Find donors at risk of leaving and draft a warm nudge in each person's language. Save each one as a draft for me to review.</div>
+        <div class="prompt">How much of Make the Road's funding gap has the campaign closed so far?</div>
+        <div class="prompt">Which at-risk donors still have 2026 tax-deduction room before Dec 31? Draft year-end nudges for them.</div>
+        <div class="prompt">Who are our top recruiters? Draft a thank-you for each.</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Alerts come from fixed rules (failed card, paused gift, unopened impact email, or no gift in 40+ days) so staff can see why each donor is flagged. Claude drafts the outreach; a person decides. Prototype access control: secret link. A real deployment needs staff login.</footer>
+</main>
+
+<script>
+const token = location.pathname.split("/").filter(Boolean)[1];
+const api = (p, opts) => fetch(`/api/staff/${encodeURIComponent(token)}${p}`, opts).then(async (r) => {
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+});
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const monthName = (k) => new Date(k + "-01T00:00:00Z").toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+
+async function loadOverview() {
+  const { progress: p, intake, gap } = await api("/overview");
+  const pool = p.match_pools.reduce((s, m) => s + m.remaining, 0);
+  const closed = gap && gap.revenue_drop_from_peak > 0 ? (p.annualized_recurring / gap.revenue_drop_from_peak) * 100 : null;
+  const kpis = [
+    ["Active members", `${p.members_active} / ${p.members_total}`],
+    ["Monthly recurring", usd(p.monthly_recurring)],
+    ["Annualized recurring", usd(p.annualized_recurring), true],
+    ["Raised incl. match", usd(p.raised_to_date_incl_match)],
+    ["Match pool left", usd(pool)],
+  ];
+  if (gap) kpis.push(["Revenue drop from peak", usd(gap.revenue_drop_from_peak)]);
+  if (closed !== null) kpis.push(["Gap closed (annualized)", closed < 0.1 ? "<0.1%" : closed.toFixed(1) + "%"]);
+  document.getElementById("kpis").innerHTML = kpis.map(([l, v, hl]) => `<div class="kpi ${hl ? "hl" : ""}"><b>${esc(v)}</b><span class="muted">${esc(l)}</span></div>`).join("");
+  document.getElementById("gap-src").innerHTML = gap
+    ? `Funding gap: IRS Form 990, peak tax year ${esc(gap.peak_year)} vs. latest filed ${esc(gap.latest_year)} (<a href="${esc(gap.source)}" target="_blank" rel="noopener">ProPublica</a>). Filings lag 1–2 years.`
+    : "Funding gap unavailable (ProPublica not reachable).";
+
+  const months = intake.months;
+  const max = Math.max(1, ...months.map((m) => m.dollars));
+  document.getElementById("bars").innerHTML = months.map((m) => `
+    <div class="bar"><div class="val">${m.dollars ? usd(m.dollars) : ""}</div>
+      <div class="stack" style="height:${(m.dollars / max) * 85}%">
+        <div class="seg-m" style="height:${m.dollars ? (m.monthly_dollars / m.dollars) * 100 : 0}%"></div>
+        <div class="seg-o" style="height:${m.dollars ? (m.one_time_dollars / m.dollars) * 100 : 0}%"></div>
+      </div></div>`).join("");
+  document.getElementById("bar-labels").innerHTML = months.map((m) => `<div>${monthName(m.month)}</div>`).join("");
+  document.getElementById("intake-table").innerHTML =
+    `<tr><th>Month</th><th>Gifts</th><th>New members</th><th>Received</th><th>Matched</th></tr>` +
+    months.map((m) => `<tr><td>${monthName(m.month)}</td><td>${m.gifts}</td><td>${m.new_members}</td><td>${usd(m.dollars)}</td><td>${usd(m.matched)}</td></tr>`).join("");
+  return intake.donor_status;
+}
+
+async function loadAtRisk(statusCounts) {
+  const list = await api("/at-risk");
+  const high = list.filter((d) => d.risk === "high").length;
+  const lapsed = list.filter((d) => d.reasons.some((r) => r.startsWith("No gift"))).length;
+  document.getElementById("digest").innerHTML = list.length
+    ? `<div style="font-size:16px"><b>${list.length} donor${list.length > 1 ? "s" : ""} need attention.</b></div>
+       <div class="muted">${high} high risk (failed card or paused) · ${lapsed} stopped giving 40+ days ago · ${statusCounts.active || 0} active members overall</div>`
+    : `<b>No donors flagged right now.</b>`;
+  document.getElementById("alerts").innerHTML = list.slice(0, 8).map((d) => `
+    <div class="alert ${d.risk}">
+      <span class="who">${esc(d.name)}</span><span class="tag ${d.risk}">${esc(d.risk)}</span>
+      <span class="muted"> · ${d.language === "es" ? "Español" : "English"}${d.last_gift ? ` · last gift ${usd(d.last_gift.amount)}, ${d.last_gift.days_ago} days ago` : ""}</span>
+      <div>${d.reasons.map(esc).join(" · ")}</div>
+    </div>`).join("");
+}
+
+async function loadNudges() {
+  const list = await api("/nudges");
+  document.getElementById("nudges").innerHTML = list.length ? list.map((n) => `
+    <div class="nudge">
+      <span class="status ${esc(n.status)}">${esc(n.status)}</span> · <b>${esc(n.donors?.name || "Donor")}</b>
+      <span class="muted"> · ${n.language === "es" ? "Español" : "English"} · ${esc(n.reason)}</span>
+      <p>${esc(n.body)}</p>
+      ${n.status === "draft" ? `<button data-approve="${esc(n.id)}">Approve</button>` : ""}
+    </div>`).join("") : `<p class="muted">No drafts yet. Ask Claude to draft nudges for at-risk donors.</p>`;
+  document.querySelectorAll("[data-approve]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; b.textContent = "Approving…";
+    try { await api(`/nudges/${encodeURIComponent(b.dataset.approve)}/approve`, { method: "POST" }); await loadNudges(); }
+    catch (e) { b.textContent = "Failed: " + e.message; }
+  });
+}
+
+document.querySelectorAll(".prompt").forEach((el) => el.onclick = () => {
+  navigator.clipboard?.writeText(el.textContent.trim());
+  const t = el.textContent; el.textContent = "Copied ✓"; setTimeout(() => (el.textContent = t), 1200);
+});
+
+(async () => {
+  try {
+    const status = await loadOverview();
+    await Promise.all([loadAtRisk(status), loadNudges()]);
+    document.getElementById("updated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch (e) {
+    document.querySelector("main").insertAdjacentHTML("afterbegin", `<p class="err">Couldn't load staff data: ${esc(e.message)}</p>`);
+  }
+})();
+</script>
+</body>
+</html>

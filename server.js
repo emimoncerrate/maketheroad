@@ -126,6 +126,24 @@ app.get("/api/stripe/order-return", async (req, res) => {
   }
 });
 
+// ---------- Staff dashboard (demo-grade access: secret token in the path) ----------
+// Uses STAFF_TOKEN if set, otherwise MCP_TOKEN. Same data the MCP tools give Claude.
+const staffToken = () => process.env.STAFF_TOKEN || process.env.MCP_TOKEN;
+const staffOnly = (req, res, next) =>
+  staffToken() && req.params.token === staffToken() ? next() : res.status(404).json({ error: "Not found" });
+app.get("/api/staff/:token/overview", staffOnly, api(async () => {
+  const [progress, intake, gap] = await Promise.all([
+    data.getCampaignProgress(),
+    data.getIntakeByMonth(6),
+    data.getFundingGap().catch(() => null),
+  ]);
+  return { progress, intake, gap };
+}));
+app.get("/api/staff/:token/at-risk", staffOnly, api(() => data.findAtRiskDonors()));
+app.get("/api/staff/:token/nudges", staffOnly, api(() => data.listNudges()));
+app.post("/api/staff/:token/nudges/:id/approve", staffOnly, api((req) => data.approveNudge(req.params.id)));
+app.get("/staff/:token", staffOnly, (req, res) => res.sendFile(path.join(__dirname, "public", "staff.html")));
+
 const page = (f) => (req, res) => res.sendFile(path.join(__dirname, "public", f));
 app.get("/shop", page("shop.html"));
 app.get("/give", page("give.html"));
