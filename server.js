@@ -31,35 +31,38 @@ const api = (fn) => async (req, res) => {
 app.get("/api/health", (req, res) => res.json({ ok: true, stripe: !!stripe }));
 app.get("/api/gap", api(() => data.getFundingGap()));
 app.get("/api/progress", api(() => data.getCampaignProgress()));
-app.get("/api/levels", (req, res) => res.json(data.LEVELS));
+app.get("/api/levels", (req, res) => res.json(data.TIERS));
+app.get("/api/tiers", (req, res) => res.json(data.TIERS));
+app.get("/api/products", (req, res) => res.json({ products: data.PRODUCTS, program_share: data.SHOP_PROGRAM_SHARE }));
 app.get("/api/inviter/:code", api(async (req) => {
   const { data: d } = await data.sb().from("donors").select("name").eq("referral_code", req.params.code).maybeSingle();
   return { first_name: d ? d.name.split(" ")[0] : null };
 }));
 
 app.post("/api/join", api(async (req) => {
-  const { name, email, amount, language, filing_status, ref } = req.body || {};
+  const { name, email, amount, language, filing_status, ref, kind } = req.body || {};
+  const once = kind === "one_time";
   if (!name || !email || !amount) throw new Error("Name, email and amount are required");
   if (stripe) {
     const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
+      mode: once ? "payment" : "subscription",
       customer_email: email,
       line_items: [{
         quantity: 1,
         price_data: {
           currency: "usd",
           unit_amount: Math.round(Number(amount) * 100),
-          recurring: { interval: "month" },
-          product_data: { name: "Close the Gap monthly membership (TEST MODE)" },
+          ...(once ? {} : { recurring: { interval: "month" } }),
+          product_data: { name: once ? "Close the Gap gift (TEST MODE)" : "Close the Gap monthly membership (TEST MODE)" },
         },
       }],
-      metadata: { name, email, amount: String(amount), language: language || "en", filing_status: filing_status || "single", ref: ref || "" },
+      metadata: { name, email, amount: String(amount), language: language || "en", filing_status: filing_status || "single", ref: ref || "", kind: once ? "one_time" : "monthly" },
       success_url: `${baseUrl(req)}/api/stripe/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl(req)}/#join`,
     });
     return { redirect: session.url };
   }
-  const r = await data.recordGift({ name, email, amount, language, filing_status, ref, payment_ref: "test-mode-no-stripe" });
+  const r = await data.recordGift({ name, email, amount, language, filing_status, ref, kind, payment_ref: "test-mode-no-stripe" });
   return { redirect: `/me/${r.token}?welcome=1&matched=${r.matched}` };
 }));
 
@@ -83,7 +86,50 @@ app.get("/api/me/:token", api(async (req) => {
   return d;
 }));
 
-app.get("/me/:token", (req, res) => res.sendFile(path.join(__dirname, "public", "dashboard.html")));
+// Demo: opens a seeded TEST member (never a real donor) so judges can try the shop.
+app.get("/api/demo-member", api(async () => {
+  const { data: d } = await data.sb().from("donors").select("dashboard_token").eq("email", "ana.test@example.com").eq("is_test", true).maybeSingle();
+  if (!d) throw new Error("Demo member not found");
+  return { token: d.dashboard_token };
+}));
+
+// ---------- Members' shop ----------
+app.post("/api/order", api(async (req) => {
+  const { token, items } = req.body || {};
+  const me = await data.getDonorDashboard({ token: String(token || "") });
+  if (!me) throw new Error("Open your member link to use the shop.");
+  const lines = data.priceOrder(items, me.tier.id);
+  const paid = lines.filter((l) => l.price > 0);
+  if (stripe && paid.length) {
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+      customer_email: me.email,
+      line_items: paid.map((l) => ({ quantity: l.qty, price_data: { currency: "usd", unit_amount: l.price * 100, product_data: { name: `${l.name} (TEST MODE)` } } })),
+      metadata: { token: String(token), items: JSON.stringify(lines.map((l) => ({ id: l.id, qty: l.qty }))) },
+      success_url: `${baseUrl(req)}/api/stripe/order-return?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${baseUrl(req)}/shop`,
+    });
+    return { redirect: session.url };
+  }
+  const o = await data.placeOrder({ token, items, status: "test" });
+  return { ok: true, ...o };
+}));
+app.get("/api/stripe/order-return", async (req, res) => {
+  try {
+    const s = await stripe.checkout.sessions.retrieve(String(req.query.session_id));
+    if (s.status !== "complete") throw new Error("Checkout not completed");
+    const o = await data.placeOrder({ token: s.metadata.token, items: JSON.parse(s.metadata.items), status: "paid", payment_ref: s.id });
+    res.redirect(`/shop?ordered=${o.order_id}`);
+  } catch (e) {
+    console.error(e);
+    res.redirect("/shop?error=checkout");
+  }
+});
+
+const page = (f) => (req, res) => res.sendFile(path.join(__dirname, "public", f));
+app.get("/shop", page("shop.html"));
+app.get("/give", page("give.html"));
+app.get("/me/:token", page("dashboard.html"));
 
 // ---------- MCP endpoint for staff (Claude custom connector) ----------
 // The secret token in the path keeps the tools private (demo-grade access control).

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Members' shop · Close the Gap</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;padding:34px 0 18px}
+.top p{max-width:560px;font-size:17px;margin:0}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:18px}
+.tier{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.tier b{display:block;font-size:14px;color:var(--teal)}
+.tier .xs{color:var(--mut)}
+.tier.you{background:var(--yellow);border-color:var(--ink)}
+.tier.you b{color:var(--ink)}
+.tier.done b{color:var(--ink)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.p{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.p .art{position:relative;background:#ede9df;aspect-ratio:4/3;display:grid;place-items:center}
+.p .art svg{width:82%;height:82%}
+.p .art .tag{position:absolute;top:10px;left:10px}
+.p.locked .art svg{opacity:.55;filter:grayscale(.4)}
+.p .body{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.p .body h3{margin:0;font-size:15px}
+.p .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px}
+.p .price{font-weight:800}
+.unl{font-size:12px;font-weight:700;color:var(--teal)}
+.bag{position:sticky;top:84px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.sub{display:flex;justify-content:space-between;font-weight:800;padding:12px 0}
+.share{background:var(--teal-soft);color:#0a514e;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px}
+.gate{background:#fff;border:1.5px dashed var(--ink);border-radius:12px;padding:16px;margin-bottom:16px;display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="top">
+    <div>
+      <div class="eyebrow">DONORS ONLY · SOLO PARA DONANTES</div>
+      <h1>The members' shop</h1>
+      <p class="mut">Gear you can't buy anywhere else. <span class="hl-t">Each tier you reach unlocks more</span>, and <span class="hl-y">every purchase supports the work.</span></p>
+    </div>
+    <div class="tierbox" id="tierbox"><div class="xs">YOUR TIER</div><b id="tierName">–</b><div class="xs" id="streak"></div></div>
+  </section>
+
+  <div class="gate" id="gate">
+    <h3>You're browsing as a guest</h3>
+    <p class="sm mut">Members unlock items by tier. Become a member, or open your private member link to shop.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn y sm" href="/give">Give monthly to unlock</a><button class="btn ghost sm" id="demoBtn" type="button">Demo: view as a sample member</button></div>
+  </div>
+
+  <div class="tiers" id="tiers"></div>
+  <div class="msg" id="msg"></div>
+
+  <div class="layout">
+    <div>
+      <div class="filters" id="filters"></div>
+      <div class="products" id="products"></div>
+    </div>
+    <aside class="card bag">
+      <h3>Your bag</h3>
+      <div id="lines"><p class="sm mut">Your bag is empty.</p></div>
+      <div class="sub"><span>Subtotal</span><span id="subtotal">$0</span></div>
+      <div class="share" id="share"></div>
+      <button class="btn" id="checkout" style="width:100%" type="button">Checkout</button>
+      <p class="xs mut" style="margin:10px 0 0">Prototype · prices are suggestions · test mode, no real charges. Purchases are not tax-deductible donations.</p>
+    </aside>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+{
+const { esc, usd, api, token, setToken, store, ART } = CTG;
+CTG.header("shop");
+let TIERS = [], PRODUCTS = [], me = null, filter = "All";
+let bag = store.get("ctg_bag", {});
+const $ = (id) => document.getElementById(id);
+const tierId = () => (me ? me.tier.id : -1);
+
+function msg(text, err) { const m = $("msg"); m.textContent = text; m.className = "msg" + (err ? " err" : ""); m.style.display = text ? "block" : "none"; }
+
+function renderTop() {
+  $("tierName").textContent = me ? me.tier.name : "Guest";
+  $("streak").textContent = me ? (me.streak ? `Streak: ${me.streak} month${me.streak === 1 ? "" : "s"} in a row` : "Streak starts with your next gift") : "Join to unlock items";
+  $("gate").style.display = me ? "none" : "block";
+  $("tiers").innerHTML = TIERS.map((t) => `<div class="tier ${t.id === tierId() ? "you" : t.id < tierId() ? "done" : ""}"><b>${esc(t.name)}${t.id === tierId() ? " · you" : ""}</b><div class="xs">${esc(t.rule)} · ${esc(t.unlocks)}</div></div>`).join("");
+}
+function renderFilters() {
+  const cats = ["All", ...new Set(PRODUCTS.map((p) => p.cat))];
+  $("filters").innerHTML = cats.map((c) => `<button type="button" class="chip ${c === filter ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function renderProducts() {
+  const list = PRODUCTS.filter((p) => filter === "All" || p.cat === filter);
+  $("products").innerHTML = list.map((p) => {
+    const open = p.tier <= tierId();
+    const inBag = bag[p.id] || 0;
+    const action = !open
+      ? `<span class="unl">Unlocks at ${esc(TIERS[p.tier].name)}</span>`
+      : inBag
+        ? `<button class="btn ghost sm" data-add="${esc(p.id)}" type="button">In bag (${inBag})</button>`
+        : `<button class="btn sm" data-add="${esc(p.id)}" type="button">Add to bag</button>`;
+    return `<article class="p ${open ? "" : "locked"}">
+      <div class="art">${ART[p.art] || ""}<span class="tag ${open ? "ok" : "lock"}">${open ? "UNLOCKED" : "LOCKED"}</span></div>
+      <div class="body"><h3>${esc(p.name)}</h3><div class="sm mut">${esc(p.note)}</div>
+      <div class="foot"><span class="price">${p.price ? usd(p.price) : "Free"}</span>${action}</div></div>
+    </article>`;
+  }).join("");
+}
+function renderBag() {
+  // drop items the member can't have
+  for (const id of Object.keys(bag)) { const p = PRODUCTS.find((x) => x.id === id); if (!p || p.tier > tierId()) delete bag[id]; }
+  store.set("ctg_bag", bag);
+  const ids = Object.keys(bag);
+  $("lines").innerHTML = ids.length ? ids.map((id) => {
+    const p = PRODUCTS.find((x) => x.id === id);
+    return `<div class="line"><span>${esc(p.name)}</span><span class="qty">${p.price ? `<button type="button" data-q="${esc(id)}" data-d="-1" aria-label="Fewer">−</button><b>${bag[id]}</b><button type="button" data-q="${esc(id)}" data-d="1" aria-label="More">+</button>` : `<button type="button" data-q="${esc(id)}" data-d="-1" aria-label="Remove">×</button>`}</span></div>`;
+  }).join("") : `<p class="sm mut">Your bag is empty.</p>`;
+  const total = ids.reduce((s, id) => s + PRODUCTS.find((x) => x.id === id).price * bag[id], 0);
+  $("subtotal").textContent = usd(total);
+  $("checkout").disabled = !ids.length || !me;
+}
+function renderAll() { renderTop(); renderFilters(); renderProducts(); renderBag(); }
+
+$("filters").onclick = (e) => { const b = e.target.closest("[data-c]"); if (!b) return; filter = b.dataset.c; renderFilters(); renderProducts(); };
+$("products").onclick = (e) => {
+  const b = e.target.closest("[data-add]"); if (!b) return;
+  const p = PRODUCTS.find((x) => x.id === b.dataset.add);
+  bag[p.id] = p.price ? Math.min(10, (bag[p.id] || 0) + 1) : 1;
+  renderProducts(); renderBag();
+};
+$("lines").onclick = (e) => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const id = b.dataset.q; bag[id] = (bag[id] || 0) + Number(b.dataset.d);
+  if (bag[id] <= 0) delete bag[id]; else bag[id] = Math.min(10, bag[id]);
+  renderProducts(); renderBag();
+};
+$("checkout").onclick = async () => {
+  $("checkout").disabled = true; $("checkout").textContent = "Placing order…";
+  try {
+    const r = await api("/api/order", { token: token(), items: Object.entries(bag).map(([id, qty]) => ({ id, qty })) });
+    if (r.redirect) { location.href = r.redirect; return; }
+    bag = {}; renderAll();
+    msg(`Order placed (test mode): ${r.items.map((l) => `${l.qty} × ${l.name}`).join(", ")}. Total ${usd(r.total)}. Thank you!`);
+  } catch (e) { msg(e.message, true); }
+  $("checkout").textContent = "Checkout"; renderBag();
+};
+$("demoBtn").onclick = async () => {
+  try { const r = await api("/api/demo-member"); setToken(r.token); location.reload(); } catch (e) { msg(e.message, true); }
+};
+
+(async () => {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("ordered")) { bag = {}; store.set("ctg_bag", bag); msg("Order placed (test mode). Thank you!"); }
+  if (qs.get("error")) msg("Checkout didn't finish. Your bag is still here.", true);
+  try {
+    const [t, p] = await Promise.all([api("/api/tiers"), api("/api/products")]);
+    TIERS = t; PRODUCTS = p.products;
+    $("share").textContent = p.program_share ? `${p.program_share}% of every purchase funds Make the Road NY programs.` : "Prototype: the share of each purchase that funds programs would be set with Make the Road NY.";
+  } catch (e) { msg(e.message, true); return; }
+  if (token()) {
+    try { me = await api("/api/me/" + encodeURIComponent(token())); }
+    catch (e) { setToken(null); msg("We couldn't open your membership. " + e.message, true); }
+  }
+  renderAll();
+})();
+}
+</script>
+</body>
+</html>

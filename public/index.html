@@ -2,156 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Close the Gap: monthly members for immigrant New York</title>
+<title>Live impact · Close the Gap</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;align-items:center;padding:38px 0 20px}
+@media(max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:18px;max-width:560px}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0}
+.kpi .big{font-size:36px}
+.kpi .xs{color:var(--mut);font-weight:600}
+#chart{width:100%;height:280px;display:block}
+#chart text{font:12px Inter,sans-serif;fill:var(--mut)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:10px}
+.how .n{width:32px;height:32px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-family:Archivo;font-weight:900;margin-bottom:10px}
+.dark{background:var(--ink);color:#fff;border-radius:var(--r);padding:26px;margin-top:26px}
+.dark .mut{color:#b9bcc2}
+</style>
 </head>
 <body>
-<div class="banner">Hackathon prototype in TEST MODE. No real payments. Independent student project, not affiliated with or endorsed by Make the Road New York.</div>
-<div class="wrap">
-  <header class="top"><div class="logo">Close the <span>Gap</span></div><a class="small" href="#join">Become a member →</a></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">LIVE IMPACT · IMPACTO EN VIVO</div>
+      <h1 id="headline">Make the Road's budget shrank. Members can close the gap.</h1>
+      <p class="mut" id="sub">Revenue and expenses from Make the Road New York's IRS filings, loaded live.</p>
+      <div class="kpis">
+        <div class="kpi"><div class="big" id="kDrop">–</div><div class="xs" id="kDropL">revenue lost since peak</div></div>
+        <div class="kpi"><div class="big hl-t" id="kMembers">–</div><div class="xs">active members</div></div>
+        <div class="kpi"><div class="big" id="kAnnual">–</div><div class="xs">a year from members</div></div>
+      </div>
+      <div class="bar"><i id="goalBar" style="width:0"></i></div>
+      <p class="sm mut" id="goalNote">Toward a first goal of $1M a year from members</p>
+      <a class="btn y" href="/give" style="margin-top:8px">Give monthly</a>
+    </div>
+    <div class="card">
+      <div class="legend"><span><i style="background:var(--red)"></i>Revenue</span><span><i style="background:var(--ink)"></i>Expenses</span></div>
+      <svg id="chart" role="img" aria-label="Revenue and expenses by year"></svg>
+      <p class="xs mut" id="src">Source: IRS Form 990 via ProPublica Nonprofit Explorer API.</p>
+    </div>
+  </section>
 
   <section>
-    <div id="invite" class="pill accent" style="display:none;margin-bottom:12px"></div>
-    <h1>Make the Road's budget shrank.<br>Members can close the gap.</h1>
-    <p class="lede">Make the Road New York serves tens of thousands of immigrant and working-class New Yorkers. Government funding is getting less reliable. Steady monthly members make the work last.</p>
-  </section>
-
-  <section class="grid g2">
-    <div class="card">
-      <div class="label">The gap · live from IRS filings</div>
-      <div class="legend"><span><i style="background:#d9480f"></i>Revenue</span><span><i style="background:#1b1a17"></i>Expenses</span></div>
-      <svg id="chart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Revenue and expenses by year"></svg>
-      <p class="note" id="gapNote">Loading real numbers from ProPublica…</p>
-    </div>
-    <div class="grid">
-      <div class="card"><div class="label">Revenue lost since peak</div><div class="stat" id="drop">–</div><div class="note" id="dropNote"></div></div>
-      <div class="card"><div class="label">Members so far</div><div class="stat" id="members">–</div>
-        <div class="note"><b id="annual">–</b> a year in recurring gifts</div>
-        <div class="bar" style="margin-top:10px"><div id="progBar" style="width:0"></div></div>
-        <div class="note" id="progNote"></div>
-      </div>
+    <h2>How members close the gap</h2>
+    <div class="how">
+      <div class="card"><div class="n">1</div><h3>Give monthly</h3><p class="sm mut">Steady gifts don't depend on budget fights. 3,400 members at $25 a month add up to about $1M a year.</p></div>
+      <div class="card"><div class="n">2</div><h3>Get matched</h3><p class="sm mut" id="matchTxt">A matching pool doubles each new member's first gift.</p></div>
+      <div class="card"><div class="n">3</div><h3>Deduct it in 2026</h3><p class="sm mut">New this year: deduct up to $1,000 ($2,000 joint) in cash gifts without itemizing. Give by Dec 31.</p></div>
+      <div class="card"><div class="n">4</div><h3>Unlock the shop</h3><p class="sm mut">Each tier unlocks members-only gear, and inviting friends moves you up.</p></div>
     </div>
   </section>
 
-  <section class="grid g2" id="join">
-    <div class="card">
-      <h2>Become a monthly member</h2>
-      <p class="muted">Your first gift is matched. You'll get a private members-only dashboard.</p>
-      <form id="joinForm">
-        <label>Monthly amount</label>
-        <div class="amounts" id="amounts">
-          <button type="button" data-v="10">$10</button><button type="button" data-v="25" class="on">$25</button><button type="button" data-v="50">$50</button><button type="button" data-v="100">$100</button>
-        </div>
-        <label for="name">Your name</label><input id="name" required autocomplete="name">
-        <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
-        <div class="grid g2" style="gap:12px">
-          <div><label for="filing">How you file taxes</label>
-            <select id="filing"><option value="single">Standard deduction, single</option><option value="joint">Standard deduction, married jointly</option><option value="itemizer">I itemize</option></select></div>
-          <div><label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="es">Español</option></select></div>
-        </div>
-        <button class="btn" id="joinBtn" type="submit">Join for $25/month</button>
-        <p class="note" id="formMsg"></p>
-      </form>
-    </div>
-    <div class="grid">
-      <div class="card" style="background:var(--accent-soft);border-color:#ffd8c2">
-        <div class="label">2026 tax bonus · deadline Dec 31</div>
-        <h3 id="taxHead">Up to $1,000 deductible, even without itemizing</h3>
-        <p class="small">New for 2026: if you take the standard deduction, you can deduct up to $1,000 in cash gifts to charity ($2,000 married filing jointly). Gifts must be made by December 31, 2026. <a href="https://www.irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize" target="_blank" rel="noopener">IRS details</a>. Not tax advice.</p>
-      </div>
-      <div class="card">
-        <div class="label">Matched</div>
-        <h3 id="matchHead">Your first gift is doubled</h3>
-        <p class="small muted" id="matchNote"></p>
-      </div>
-      <div class="card">
-        <div class="label">Member levels</div>
-        <div class="perks" id="levels"></div>
-      </div>
-    </div>
+  <section class="dark">
+    <div class="eyebrow" style="color:var(--yellow)">FOR STAFF</div>
+    <h2>An AI assistant that knows who's slipping away</h2>
+    <p class="mut">Staff connect this site's MCP server to Claude, then ask things like "Who's at risk of leaving? Draft their nudges in Spanish" or "Find open federal grants for adult English classes." Claude pulls live data from Supabase, ProPublica and Grants.gov. Nothing is sent without a person approving it.</p>
   </section>
-
-  <footer>
-    Financial data: <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a> (IRS Form 990, EIN 11-3344389).
-    Built for a Season of Giving hackathon. To support Make the Road directly, visit <a href="https://maketheroadny.org/ways-to-give/" target="_blank" rel="noopener">maketheroadny.org</a>.
-  </footer>
-</div>
+</main>
+<script src="/app.js"></script>
 <script>
+{
+const { usd, usdM, esc, api } = CTG;
+CTG.header("impact");
 const $ = (id) => document.getElementById(id);
-const usd = (n, d = 0) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-const usdM = (n) => "$" + (n / 1e6).toFixed(1) + "M";
-const ref = new URLSearchParams(location.search).get("ref");
-let amount = 25;
-
-$("amounts").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  document.querySelectorAll("#amounts button").forEach((x) => x.classList.remove("on"));
-  b.classList.add("on"); amount = Number(b.dataset.v); updateCopy();
-});
-$("filing").addEventListener("change", updateCopy);
-
-function updateCopy() {
-  $("joinBtn").textContent = `Join for ${usd(amount)}/month`;
-  const f = $("filing").value;
-  const cap = f === "joint" ? 2000 : 1000;
-  $("taxHead").textContent = f === "itemizer"
-    ? "You itemize, so regular deduction rules apply"
-    : `Up to ${usd(cap)} deductible, even without itemizing`;
-  $("matchHead").textContent = `Your first ${usd(amount)} becomes ${usd(amount * 2)}`;
-}
-
-function drawChart(years) {
-  const W = 560, H = 240, P = { l: 44, r: 10, t: 10, b: 26 };
-  const max = Math.max(...years.flatMap((y) => [y.revenue, y.expenses])) * 1.08;
+const svg = $("chart");
+let years = [];
+function draw() {
+  if (!years.length) return;
+  const W = svg.clientWidth || 600, H = 280, P = { l: 46, r: 12, t: 12, b: 26 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const max = Math.ceil(Math.max(...years.flatMap((y) => [y.revenue, y.expenses])) / 1e7) * 1e7;
   const x = (i) => P.l + (i * (W - P.l - P.r)) / (years.length - 1);
   const y = (v) => H - P.b - (v / max) * (H - P.t - P.b);
-  const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${years.map((d, i) => `${x(i)},${y(d[k])}`).join(" ")}"/>` +
-    years.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="3.5" fill="${c}"/>`).join("");
-  let g = "";
-  for (let v = 0; v <= max; v += 10e6) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#eee6da"/><text x="4" y="${y(v) + 4}">$${v / 1e6}M</text>`;
-  g += years.map((d, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${d.year}</text>`).join("");
-  $("chart").innerHTML = g + line("expenses", "#1b1a17") + line("revenue", "#d9480f");
+  let s = "";
+  for (let v = 0; v <= max; v += 1e7) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3dfd5"/><text x="0" y="${y(v) + 4}">$${v / 1e6}M</text>`;
+  const step = W < 420 ? 2 : 1;
+  years.forEach((d, i) => { if (i % step === 0 || i === years.length - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(d.year)}</text>`; });
+  const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" points="${years.map((d, i) => `${x(i)},${y(d[k])}`).join(" ")}"/>` + years.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="4.5" fill="#fff" stroke="${c}" stroke-width="3"/>`).join("");
+  svg.innerHTML = s + line("expenses", "#111418") + line("revenue", "#c8321f");
 }
-
-async function load() {
-  updateCopy();
-  if (ref) {
-    const r = await fetch("/api/inviter/" + encodeURIComponent(ref)).then((r) => r.json()).catch(() => ({}));
-    if (r.first_name) { $("invite").style.display = "inline-block"; $("invite").textContent = `${r.first_name} invited you to join`; }
-  }
-  fetch("/api/levels").then((r) => r.json()).then((lv) => {
-    $("levels").innerHTML = lv.map((l, i) => `<div class="perk"><div class="dot">${i + 1}</div><div><b>${l.name}</b> <span class="muted small">· ${l.rule}</span><div class="small">${l.perk}</div></div></div>`).join("");
-  });
-  const [gap, prog] = await Promise.all([
-    fetch("/api/gap").then((r) => r.json()),
-    fetch("/api/progress").then((r) => r.json()),
-  ]);
-  if (!gap.error) {
-    drawChart(gap.years);
-    $("drop").textContent = usdM(gap.revenue_drop_from_peak);
-    $("dropNote").textContent = `${usdM(gap.peak_revenue)} in ${gap.peak_year} → ${usdM(gap.latest_revenue)} in ${gap.latest_year}`;
-    $("gapNote").textContent = `In ${gap.latest_year}, expenses were ${usdM(gap.latest_expenses)} against ${usdM(gap.latest_revenue)} in revenue. Source: IRS Form 990 via ProPublica.`;
-  } else $("gapNote").textContent = "Couldn't load live data right now.";
-  if (!prog.error) {
-    $("members").innerHTML = `${prog.members_active} <small>active members</small>`;
-    $("annual").textContent = usd(prog.annualized_recurring);
-    const goal = 1000000;
-    $("progBar").style.width = Math.min(100, (prog.annualized_recurring / goal) * 100).toFixed(1) + "%";
-    $("progNote").textContent = `Toward a first goal of ${usd(goal)}/year from members`;
-    const m = prog.match_pools[0];
-    if (m) $("matchNote").textContent = `${m.funder}: ${usd(m.remaining)} of ${usd(m.pool)} left in the matching pool.`;
-  }
+const ro = new ResizeObserver(draw); ro.observe(svg);
+(async () => {
+  try {
+    const g = await api("/api/gap");
+    years = g.years; draw();
+    $("kDrop").textContent = usdM(g.revenue_drop_from_peak);
+    $("kDropL").textContent = `revenue lost since ${g.peak_year} (${usdM(g.peak_revenue)} → ${usdM(g.latest_revenue)})`;
+    $("headline").textContent = `Revenue is down ${usdM(g.revenue_drop_from_peak)} since ${g.peak_year}. Members can close the gap.`;
+    $("sub").textContent = `In ${g.latest_year}, Make the Road New York spent ${usdM(g.latest_expenses)} and took in ${usdM(g.latest_revenue)}. Figures from its IRS filings, loaded live from ProPublica.`;
+  } catch (e) { $("src").textContent = "Couldn't load live IRS data right now."; }
+  try {
+    const p = await api("/api/progress");
+    $("kMembers").textContent = p.members_active;
+    $("kAnnual").textContent = usd(p.annualized_recurring);
+    $("goalBar").style.width = Math.min(100, (p.annualized_recurring / 1e6) * 100).toFixed(1) + "%";
+    const m = p.match_pools[0];
+    if (m) $("matchTxt").textContent = `${m.funder} doubles each new member's first gift. ${usd(m.remaining)} of ${usd(m.pool)} left.`;
+  } catch (e) { $("goalNote").textContent = "Member totals are unavailable right now."; }
+})();
 }
-
-$("joinForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("joinBtn").disabled = true; $("formMsg").textContent = "Setting up your membership…";
-  const body = { name: $("name").value, email: $("email").value, amount, filing_status: $("filing").value, language: $("lang").value, ref };
-  const r = await fetch("/api/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
-  if (r.redirect) location.href = r.redirect;
-  else { $("formMsg").textContent = r.error || "Something went wrong"; $("joinBtn").disabled = false; }
-});
-load();
 </script>
 </body>
 </html>

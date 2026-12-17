@@ -3,120 +3,111 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Your member dashboard · Close the Gap</title>
+<title>My dashboard · Close the Gap</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;padding:34px 0 18px}
+.kp .xs{color:var(--mut);font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.rung{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.rung b{display:block;color:var(--teal);font-size:14px}
+.rung.you{background:var(--yellow);border-color:var(--ink)}.rung.you b{color:var(--ink)}
+.rung.lock{opacity:.55}
+.copy{display:flex;gap:8px}.copy input{flex:1}
+.g{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.welcome{background:var(--yellow);border-radius:12px;padding:14px 18px;margin-top:20px;font-weight:600;display:none}
+</style>
 </head>
 <body>
-<div class="banner">Hackathon prototype in TEST MODE. Independent student project, not affiliated with or endorsed by Make the Road New York.</div>
-<div class="wrap">
-  <header class="top"><a class="logo" href="/" style="text-decoration:none;color:inherit">Close the <span>Gap</span></a><span class="pill good">Members only</span></header>
-
-  <div id="welcome" class="welcome" style="display:none"></div>
-
-  <section>
-    <div class="label" id="since"></div>
-    <h1 id="hello">Loading your dashboard…</h1>
-    <p class="lede" id="levelLine"></p>
+<main class="wrap">
+  <div class="welcome" id="welcome"></div>
+  <section class="top">
+    <div>
+      <div class="eyebrow">MEMBERS ONLY · SOLO PARA MIEMBROS</div>
+      <h1 id="hello">Loading your dashboard…</h1>
+      <p class="mut" id="line"></p>
+    </div>
+    <div class="tierbox"><div class="xs">YOUR TIER</div><b id="tierName">–</b><div class="xs" id="streak"></div></div>
   </section>
 
-  <section class="grid g3">
-    <div class="card"><div class="label">You've given</div><div class="stat" id="given">–</div><div class="note" id="givenNote"></div></div>
-    <div class="card"><div class="label">Matched for you</div><div class="stat" id="matched">–</div><div class="note">Extra dollars unlocked by your gifts</div></div>
-    <div class="card"><div class="label">Your circle brings in</div><div class="stat" id="circleAmt">–</div><div class="note" id="circleNote"></div></div>
+  <section class="grid cols-3">
+    <div class="card kp"><div class="xs">YOU'VE GIVEN</div><div class="big" id="given">–</div><div class="sm mut" id="givenN"></div></div>
+    <div class="card kp"><div class="xs">MATCHED FOR YOU</div><div class="big hl-t" id="matched">–</div><div class="sm mut">Extra dollars your gifts unlocked</div></div>
+    <div class="card kp"><div class="xs">YOUR CIRCLE BRINGS IN</div><div class="big" id="circle">–</div><div class="sm mut" id="circleN"></div></div>
   </section>
 
-  <section class="grid g2">
-    <div class="card" id="taxCard">
-      <div class="label">Your 2026 tax room · deadline Dec 31</div>
-      <h2 id="taxHead">–</h2>
-      <div class="bar good"><div id="taxBar" style="width:0"></div></div>
-      <p class="note" id="taxNote"></p>
+  <section class="card" style="margin-top:16px">
+    <h3>Your tier</h3>
+    <div class="ladder" id="ladder"></div>
+    <p class="sm mut" id="next" style="margin-bottom:0"></p>
+    <a class="btn sm" href="/shop" style="margin-top:12px">Open the members' shop</a>
+  </section>
+
+  <section class="grid cols-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Your 2026 tax room</h3>
+      <div class="big" id="taxBig" style="font-size:32px">–</div>
+      <div class="bar" style="margin:10px 0"><i id="taxBar" style="width:0"></i></div>
+      <p class="sm mut" id="taxNote"></p>
     </div>
     <div class="card">
-      <div class="label">Invite friends · grow your circle</div>
-      <h3>Every friend who joins counts toward Champion</h3>
-      <div class="copy"><input id="link" readonly><button id="copyBtn">Copy</button></div>
-      <p class="note" id="circleList"></p>
+      <h3>Invite friends</h3>
+      <p class="sm mut">Friends who join with your link grow your circle and move you toward Champion.</p>
+      <div class="copy"><input id="link" readonly aria-label="Your invite link"><button class="btn sm" id="copy" type="button">Copy</button></div>
+      <p class="sm mut" id="circleList"></p>
     </div>
   </section>
 
-  <section class="grid g2">
-    <div class="card">
-      <div class="label">Your level and perks</div>
-      <div class="perks" id="levels"></div>
-      <p class="note" id="nextLevel"></p>
-    </div>
-    <div class="card">
-      <div class="label">Members together</div>
-      <h3 id="together">–</h3>
-      <div class="bar"><div id="togetherBar" style="width:0"></div></div>
-      <p class="note" id="togetherNote"></p>
-      <div class="label" style="margin-top:20px">Recent gifts</div>
-      <div id="gifts" class="small"></div>
-    </div>
+  <section class="card" style="margin-top:16px">
+    <h3>Recent gifts</h3>
+    <div id="gifts"></div>
   </section>
-
-  <footer>Keep this page's link private: it's your personal member link. Financial data from <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a>. Tax info is general, not tax advice.</footer>
-</div>
+  <p class="xs mut">This page's address is your private member link. Keep it to yourself.</p>
+</main>
+<script src="/app.js"></script>
 <script>
+{
+const { esc, usd, api, setToken } = CTG;
+const tok = decodeURIComponent(location.pathname.split("/").pop());
+setToken(tok);
+CTG.header("me");
 const $ = (id) => document.getElementById(id);
-const usd = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number(n) % 1 ? 2 : 0 });
-const token = location.pathname.split("/").pop();
 const qs = new URLSearchParams(location.search);
-
-async function load() {
-  const [me, levels, prog, gap] = await Promise.all([
-    fetch("/api/me/" + token).then((r) => r.json()),
-    fetch("/api/levels").then((r) => r.json()),
-    fetch("/api/progress").then((r) => r.json()),
-    fetch("/api/gap").then((r) => r.json()).catch(() => ({})),
-  ]);
-  if (me.error) { $("hello").textContent = "We couldn't find that membership."; return; }
+(async () => {
+  let me, tiers;
+  try { [me, tiers] = await Promise.all([api("/api/me/" + encodeURIComponent(tok)), api("/api/tiers")]); }
+  catch (e) { $("hello").textContent = "We couldn't find that membership."; $("line").textContent = e.message; return; }
   const first = me.name.split(" ")[0];
   if (qs.get("welcome")) {
     const m = Number(qs.get("matched") || 0);
     $("welcome").style.display = "block";
-    $("welcome").innerHTML = `<b>Welcome, ${first}!</b> Your membership is active${m ? ` and your first gift was matched with ${usd(m)}` : ""}. Bookmark this page. It's your private dashboard.`;
+    $("welcome").textContent = `Welcome, ${first}! You're in${m ? `, and your first gift was matched with ${usd(m)}` : ""}. Bookmark this page: it's your private member link.`;
     history.replaceState(null, "", location.pathname);
   }
-  $("since").textContent = `Member since ${new Date(me.member_since).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`;
-  $("hello").textContent = `Hi ${first}, you're a ${me.level.name}.`;
-  $("levelLine").textContent = me.monthly_amount ? `${usd(me.monthly_amount)} a month · ${me.months_giving} month${me.months_giving === 1 ? "" : "s"} of giving` : "";
+  $("hello").textContent = `Hi ${first}.`;
+  $("line").textContent = `Member since ${new Date(me.member_since).toLocaleDateString("en-US", { month: "long", year: "numeric" })}` + (me.monthly_amount ? ` · ${usd(me.monthly_amount)} a month` : "") + (me.status !== "active" ? ` · gift ${me.status}` : "");
+  $("tierName").textContent = me.tier.name;
+  $("streak").textContent = me.streak ? `Streak: ${me.streak} month${me.streak === 1 ? "" : "s"} in a row` : "Streak starts with your next gift";
   $("given").textContent = usd(me.total_given);
-  $("givenNote").textContent = `${me.months_giving} monthly gift${me.months_giving === 1 ? "" : "s"}`;
+  $("givenN").textContent = `${me.months_giving} month${me.months_giving === 1 ? "" : "s"} of giving`;
   $("matched").textContent = usd(me.total_matched);
-  $("circleAmt").innerHTML = `${usd(me.circle.monthly_from_circle)}<small>/mo</small>`;
-  $("circleNote").textContent = `${me.circle.active} of ${me.circle.count} friend${me.circle.count === 1 ? "" : "s"} you invited still giving`;
-
+  $("circle").textContent = usd(me.circle.monthly_from_circle) + "/mo";
+  $("circleN").textContent = `${me.circle.active} of ${me.circle.count} invited friend${me.circle.count === 1 ? "" : "s"} giving`;
+  $("ladder").innerHTML = tiers.map((t) => `<div class="rung ${t.id === me.tier.id ? "you" : t.id > me.tier.id ? "lock" : ""}"><b>${esc(t.name)}${t.id === me.tier.id ? " · you" : ""}</b><div class="xs">${esc(t.rule)}</div><div class="xs mut">${esc(t.unlocks)}</div></div>`).join("");
+  $("next").textContent = me.tier.next ? "Next: " + me.tier.next + "." : "You've reached the top tier. Thank you!";
   const t = me.tax;
-  if (t.filing_status === "itemizer") {
-    $("taxHead").textContent = `${usd(t.given_this_year)} given in 2026`;
-    $("taxNote").textContent = t.note;
-  } else {
-    $("taxHead").textContent = t.deductible_room_left > 0 ? `${usd(t.deductible_room_left)} left to deduct` : "You've maxed out your 2026 deduction 🎉";
+  if (t.filing_status === "itemizer") { $("taxBig").textContent = usd(t.given_this_year) + " given in 2026"; $("taxNote").textContent = t.note; }
+  else {
+    $("taxBig").textContent = t.deductible_room_left > 0 ? usd(t.deductible_room_left) + " left" : "Maxed out";
     $("taxBar").style.width = Math.min(100, (t.given_this_year / t.cap) * 100) + "%";
-    $("taxNote").textContent = `${usd(t.given_this_year)} of your ${usd(t.cap)} non-itemizer deduction used. Give by Dec 31, 2026 to count. ${t.note}`;
+    $("taxNote").textContent = `${usd(t.given_this_year)} of your ${usd(t.cap)} non-itemizer deduction used. Cash gifts by Dec 31, 2026 count. Not tax advice.`;
   }
-
-  $("link").value = `${location.origin}/?ref=${me.referral_code}`;
-  $("copyBtn").onclick = () => { navigator.clipboard?.writeText($("link").value); $("copyBtn").textContent = "Copied"; };
-  $("circleList").textContent = me.circle.count ? "Your circle: " + me.circle.members.map((m) => m.first_name).join(", ") : "No one yet. Share your link to start your circle.";
-
-  const idx = levels.findIndex((l) => l.name === me.level.name);
-  $("levels").innerHTML = levels.map((l, i) => `<div class="perk ${i === idx ? "current" : i > idx ? "locked" : ""}"><div class="dot">${i <= idx ? "✓" : i + 1}</div><div><b>${l.name}</b> <span class="muted small">· ${l.rule}</span><div class="small">${l.perk}</div></div></div>`).join("");
-  $("nextLevel").textContent = me.level.next ? `Next: ${me.level.next}.` : "You've unlocked every level. Thank you!";
-
-  if (!prog.error) {
-    const goal = 1000000;
-    $("together").textContent = `${prog.members_active} members give ${usd(prog.annualized_recurring)} a year`;
-    $("togetherBar").style.width = Math.min(100, (prog.annualized_recurring / goal) * 100).toFixed(1) + "%";
-    $("togetherNote").textContent = gap.revenue_drop_from_peak
-      ? `Toward a first goal of $1M/year. Make the Road's revenue is down $${(gap.revenue_drop_from_peak / 1e6).toFixed(1)}M from its ${gap.peak_year} peak.`
-      : "Toward a first goal of $1M/year.";
-  }
-  $("gifts").innerHTML = me.recent_gifts.map((g) => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${new Date(g.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span><span>${usd(g.amount)}${g.matched ? ` <span class="pill good">+${usd(g.matched)} match</span>` : ""}</span></div>`).join("");
+  $("link").value = `${location.origin}/give?ref=${me.referral_code}`;
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("link").value); $("copy").textContent = "Copied"; } catch { $("link").select(); } };
+  $("circleList").textContent = me.circle.count ? "Your circle: " + me.circle.members.map((m) => m.first_name).join(", ") : "No one yet.";
+  $("gifts").innerHTML = me.recent_gifts.map((g) => `<div class="g"><span>${esc(new Date(g.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))} · ${g.kind === "one_time" ? "one-time" : "monthly"}</span><span><b>${usd(g.amount)}</b>${g.matched ? ` <span class="tag ok">+${usd(g.matched)} MATCH</span>` : ""}</span></div>`).join("") || `<p class="sm mut">No gifts yet.</p>`;
+})();
 }
-load();
 </script>
 </body>
 </html>
