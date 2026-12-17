@@ -24,50 +24,66 @@
   <section class="top">
     <div>
       <div class="eyebrow">MEMBERS ONLY · SOLO PARA MIEMBROS</div>
-      <h1 id="hello">Loading your dashboard…</h1>
+      <h1 id="hello">…</h1>
       <p class="mut" id="line"></p>
     </div>
-    <div class="tierbox"><div class="xs">YOUR TIER</div><b id="tierName">–</b><div class="xs" id="streak"></div></div>
+    <div class="tierbox"><div class="xs" data-es="TU NIVEL">YOUR TIER</div><b id="tierName">–</b><div class="xs" id="streak"></div></div>
   </section>
 
   <section class="grid cols-3">
-    <div class="card kp"><div class="xs">YOU'VE GIVEN</div><div class="big" id="given">–</div><div class="sm mut" id="givenN"></div></div>
-    <div class="card kp"><div class="xs">MATCHED FOR YOU</div><div class="big hl-t" id="matched">–</div><div class="sm mut">Extra dollars your gifts unlocked</div></div>
-    <div class="card kp"><div class="xs">YOUR CIRCLE BRINGS IN</div><div class="big" id="circle">–</div><div class="sm mut" id="circleN"></div></div>
-  </section>
-
-  <section class="card" style="margin-top:16px">
-    <h3>Your tier</h3>
-    <div class="ladder" id="ladder"></div>
-    <p class="sm mut" id="next" style="margin-bottom:0"></p>
-    <a class="btn sm" href="/shop" style="margin-top:12px">Open the members' shop</a>
+    <div class="card kp"><div class="xs" data-es="HAS DONADO">YOU'VE GIVEN</div><div class="big" id="given">–</div><div class="sm mut" id="givenN"></div></div>
+    <div class="card kp"><div class="xs"><span data-es="IGUALACIÓN">MATCH</span> <span class="tag" style="background:#fff3d1;color:#7a5600;border-color:#f2d27a" data-es="PROPUESTA">PROPOSED</span></div><div class="big hl-t" id="matched">–</div><div class="sm mut" data-es="Igualación propuesta: aún no hay patrocinador confirmado.">Proposed match: no sponsor is confirmed yet.</div></div>
+    <div class="card kp"><div class="xs" data-es="TU CÍRCULO APORTA">YOUR CIRCLE BRINGS IN</div><div class="big" id="circle">–</div><div class="sm mut" id="circleN"></div></div>
   </section>
 
   <section class="grid cols-2" style="margin-top:16px">
     <div class="card">
-      <h3>Your 2026 tax room</h3>
+      <h3 data-es="Tus puntos">Your points</h3>
+      <div class="big" id="ptsBig">–</div>
+      <div id="ptsRows" class="sm" style="margin-top:8px"></div>
+      <p class="xs mut" data-es="Los puntos son solo un reconocimiento y no tienen valor en efectivo. Bonos de racha a los 3, 6 y 12 meses.">Points are recognition only and have no cash value. Streak bonuses at 3, 6 and 12 months.</p>
+    </div>
+    <div class="card">
+      <h3 data-es="A dónde fue tu donación">Where your gifts went</h3>
+      <div id="byProg" class="sm"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h3 data-es="Tu nivel">Your tier</h3>
+    <div class="ladder" id="ladder"></div>
+    <p class="sm mut" id="next" style="margin-bottom:0"></p>
+    <a class="btn sm" href="/shop" style="margin-top:12px" data-es="Abrir la tienda de miembros">Open the members' shop</a>
+    <p class="xs mut" data-es="Los obsequios son opcionales; elegir uno puede reducir tu monto deducible.">Perks are optional; choosing one may reduce your deductible amount.</p>
+  </section>
+
+  <section class="grid cols-2" style="margin-top:16px">
+    <div class="card">
+      <h3 data-es="Tu margen de deducción 2026">Your 2026 tax room</h3>
       <div class="big" id="taxBig" style="font-size:32px">–</div>
       <div class="bar" style="margin:10px 0"><i id="taxBar" style="width:0"></i></div>
       <p class="sm mut" id="taxNote"></p>
     </div>
     <div class="card">
-      <h3>Invite friends</h3>
-      <p class="sm mut">Friends who join with your link grow your circle and move you toward Champion.</p>
-      <div class="copy"><input id="link" readonly aria-label="Your invite link"><button class="btn sm" id="copy" type="button">Copy</button></div>
+      <h3 data-es="Invita a amigos">Invite friends</h3>
+      <p class="sm mut" data-es="Los amigos que se unen con tu enlace hacen crecer tu círculo y te acercan a Campeón.">Friends who join with your link grow your circle and move you toward Champion.</p>
+      <div class="copy"><input id="link" readonly aria-label="Your invite link"><button class="btn sm" id="copy" type="button" data-es="Copiar">Copy</button></div>
       <p class="sm mut" id="circleList"></p>
     </div>
   </section>
 
   <section class="card" style="margin-top:16px">
-    <h3>Recent gifts</h3>
+    <h3 data-es="Donaciones recientes">Recent gifts</h3>
     <div id="gifts"></div>
   </section>
-  <p class="xs mut">This page's address is your private member link. Keep it to yourself.</p>
+  <p class="xs mut" data-es="La dirección de esta página es tu enlace privado de miembro. No la compartas.">This page's address is your private member link. Keep it to yourself.</p>
 </main>
 <script src="/app.js"></script>
 <script>
 {
-const { esc, usd, api, setToken } = CTG;
+const { esc, usd, api, setToken, L, lang } = CTG;
+const tierEs = { Supporter: "Simpatizante", Sustainer: "Sostenedor", Champion: "Campeón", Circle: "Círculo" };
+const tn = (n) => L(n, tierEs[n] || n);
 const tok = decodeURIComponent(location.pathname.split("/").pop());
 setToken(tok);
 CTG.header("me");
@@ -76,36 +92,43 @@ const qs = new URLSearchParams(location.search);
 (async () => {
   let me, tiers;
   try { [me, tiers] = await Promise.all([api("/api/me/" + encodeURIComponent(tok)), api("/api/tiers")]); }
-  catch (e) { $("hello").textContent = "We couldn't find that membership."; $("line").textContent = e.message; return; }
+  catch (e) { $("hello").textContent = L("We couldn't find that membership.", "No encontramos esa membresía."); $("line").textContent = e.message; return; }
   const first = me.name.split(" ")[0];
   if (qs.get("welcome")) {
     const m = Number(qs.get("matched") || 0);
     $("welcome").style.display = "block";
-    $("welcome").textContent = `Welcome, ${first}! You're in${m ? `, and your first gift was matched with ${usd(m)}` : ""}. Bookmark this page: it's your private member link.`;
+    $("welcome").textContent = L(`Welcome, ${first}! You're in${m ? `, and a proposed match of ${usd(m)} was recorded` : ""}. Bookmark this page: it's your private member link.`, `¡Bienvenido/a, ${first}! Ya eres miembro${m ? `, y se registró una igualación propuesta de ${usd(m)}` : ""}. Guarda esta página: es tu enlace privado.`);
     history.replaceState(null, "", location.pathname);
   }
-  $("hello").textContent = `Hi ${first}.`;
-  $("line").textContent = `Member since ${new Date(me.member_since).toLocaleDateString("en-US", { month: "long", year: "numeric" })}` + (me.monthly_amount ? ` · ${usd(me.monthly_amount)} a month` : "") + (me.status !== "active" ? ` · gift ${me.status}` : "");
-  $("tierName").textContent = me.tier.name;
-  $("streak").textContent = me.streak ? `Streak: ${me.streak} month${me.streak === 1 ? "" : "s"} in a row` : "Streak starts with your next gift";
+  $("hello").textContent = L(`Hi ${first}.`, `Hola, ${first}.`);
+  $("line").textContent = L("Member since ", "Miembro desde ") + new Date(me.member_since).toLocaleDateString(lang() === "es" ? "es-US" : "en-US", { month: "long", year: "numeric" }) + (me.monthly_amount ? L(` · ${usd(me.monthly_amount)} a month`, ` · ${usd(me.monthly_amount)} al mes`) : "") + (me.status !== "active" ? ` · ${me.status}` : "");
+  $("tierName").textContent = tn(me.tier.name);
+  $("streak").textContent = me.streak ? L(`Streak: ${me.streak} month${me.streak === 1 ? "" : "s"} in a row`, `Racha: ${me.streak} mes${me.streak === 1 ? "" : "es"} seguidos`) : L("Streak starts with your next gift", "Tu racha empieza con tu próxima donación");
+  $("ptsBig").textContent = me.points.total.toLocaleString();
+  $("ptsRows").innerHTML = [[L("$1 given = 1 point", "$1 donado = 1 punto"), me.points.base], [L("Streak bonus", "Bono de racha"), me.points.streakBonus], [L("Perks sent to the mission", "Obsequios enviados a la misión"), me.points.skipBonus]].map(([k, v]) => `<div class="g"><span>${esc(k)}</span><b>+${v.toLocaleString()}</b></div>`).join("");
+  const PR = await api("/api/programs").catch(() => []);
+  const pn = (id) => { const p = PR.find((x) => x.id === id); return p ? p[lang()] : L("Where it's needed most", "Donde más se necesite"); };
+  const bp = Object.entries(me.by_program || {}).sort((a, b) => b[1] - a[1]);
+  const tot = bp.reduce((s, [, v]) => s + v, 0) || 1;
+  $("byProg").innerHTML = bp.map(([k, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(pn(k))}</span><b>${usd(v)}</b></div><div class="bar" style="height:6px;margin-top:4px"><i style="width:${(v / tot * 100).toFixed(1)}%;background:var(--teal)"></i></div></div>`).join("") || `<p class="mut">${L("No gifts yet.", "Aún no hay donaciones.")}</p>`;
   $("given").textContent = usd(me.total_given);
-  $("givenN").textContent = `${me.months_giving} month${me.months_giving === 1 ? "" : "s"} of giving`;
+  $("givenN").textContent = L(`${me.months_giving} month${me.months_giving === 1 ? "" : "s"} of giving`, `${me.months_giving} mes${me.months_giving === 1 ? "" : "es"} donando`);
   $("matched").textContent = usd(me.total_matched);
   $("circle").textContent = usd(me.circle.monthly_from_circle) + "/mo";
-  $("circleN").textContent = `${me.circle.active} of ${me.circle.count} invited friend${me.circle.count === 1 ? "" : "s"} giving`;
-  $("ladder").innerHTML = tiers.map((t) => `<div class="rung ${t.id === me.tier.id ? "you" : t.id > me.tier.id ? "lock" : ""}"><b>${esc(t.name)}${t.id === me.tier.id ? " · you" : ""}</b><div class="xs">${esc(t.rule)}</div><div class="xs mut">${esc(t.unlocks)}</div></div>`).join("");
-  $("next").textContent = me.tier.next ? "Next: " + me.tier.next + "." : "You've reached the top tier. Thank you!";
+  $("circleN").textContent = L(`${me.circle.active} of ${me.circle.count} invited friend${me.circle.count === 1 ? "" : "s"} giving`, `${me.circle.active} de ${me.circle.count} amigos invitados donando`);
+  $("ladder").innerHTML = tiers.map((t) => `<div class="rung ${t.id === me.tier.id ? "you" : t.id > me.tier.id ? "lock" : ""}"><b>${esc(tn(t.name))}${t.id === me.tier.id ? L(" · you", " · tú") : ""}</b><div class="xs">${esc(t.rule)}</div><div class="xs mut">${esc(t.unlocks)}</div></div>`).join("");
+  $("next").textContent = me.tier.next ? L("Next: " + me.tier.next + ".", "Siguiente: " + tn(me.progress.next || "") + ` (${me.progress.pct}%).`) : L("You've reached the top tier. Thank you!", "Llegaste al nivel máximo. ¡Gracias!");
   const t = me.tax;
-  if (t.filing_status === "itemizer") { $("taxBig").textContent = usd(t.given_this_year) + " given in 2026"; $("taxNote").textContent = t.note; }
+  if (t.filing_status === "itemizer") { $("taxBig").textContent = usd(t.given_this_year) + L(" given in 2026", " donados en 2026"); $("taxNote").textContent = L(t.note, "Si detallas, aplican las reglas normales; la nueva deducción de $1,000/$2,000 no aplica."); }
   else {
-    $("taxBig").textContent = t.deductible_room_left > 0 ? usd(t.deductible_room_left) + " left" : "Maxed out";
+    $("taxBig").textContent = t.deductible_room_left > 0 ? usd(t.deductible_room_left) + L(" left", " disponibles") : L("Maxed out", "Al máximo");
     $("taxBar").style.width = Math.min(100, (t.given_this_year / t.cap) * 100) + "%";
-    $("taxNote").textContent = `${usd(t.given_this_year)} of your ${usd(t.cap)} non-itemizer deduction used. Cash gifts by Dec 31, 2026 count. Not tax advice.`;
+    $("taxNote").textContent = L(`${usd(t.given_this_year)} of your ${usd(t.cap)} limit used (${t.filing_status === "joint" ? "married filing jointly" : "single filer"}, standard deduction). Cash gifts by Dec 31, 2026 count. Perks you choose may reduce the deductible amount. Not tax advice.`, `${usd(t.given_this_year)} de tu límite de ${usd(t.cap)} usados (${t.filing_status === "joint" ? "casados declarando juntos" : "individual"}, deducción estándar). Cuentan las donaciones en efectivo hasta el 31 de dic. de 2026. Los obsequios pueden reducir el monto deducible. No es asesoría fiscal.`);
   }
   $("link").value = `${location.origin}/give?ref=${me.referral_code}`;
   $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("link").value); $("copy").textContent = "Copied"; } catch { $("link").select(); } };
-  $("circleList").textContent = me.circle.count ? "Your circle: " + me.circle.members.map((m) => m.first_name).join(", ") : "No one yet.";
-  $("gifts").innerHTML = me.recent_gifts.map((g) => `<div class="g"><span>${esc(new Date(g.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))} · ${g.kind === "one_time" ? "one-time" : "monthly"}</span><span><b>${usd(g.amount)}</b>${g.matched ? ` <span class="tag ok">+${usd(g.matched)} MATCH</span>` : ""}</span></div>`).join("") || `<p class="sm mut">No gifts yet.</p>`;
+  $("circleList").textContent = me.circle.count ? L("Your circle: ", "Tu círculo: ") + me.circle.members.map((m) => m.first_name).join(", ") : L("No one yet.", "Nadie todavía.");
+  $("gifts").innerHTML = me.recent_gifts.map((g) => `<div class="g"><span>${esc(new Date(g.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))} · ${g.kind === "one_time" ? L("one-time", "única") : L("monthly", "mensual")}</span><span><b>${usd(g.amount)}</b>${g.matched ? ` <span class="tag ok">+${usd(g.matched)} ${L("PROPOSED MATCH", "IGUALACIÓN PROPUESTA")}</span>` : ""}</span></div>`).join("") || `<p class="sm mut">${L("No gifts yet.", "Aún no hay donaciones.")}</p>`;
 })();
 }
 </script>

@@ -8,6 +8,15 @@ const CTG = (() => {
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const token = () => store.get("ctg_token", null);
+  const lang = () => (store.get("ctg_lang", null) || (navigator.language || "en").slice(0, 2)) === "es" ? "es" : "en";
+  const L = (en, es) => (lang() === "es" ? es : en);
+  // Swap static text: any element with data-es gets its Spanish text when lang is es.
+  function translate(root = document) {
+    if (lang() !== "es") return;
+    root.querySelectorAll("[data-es]").forEach((el) => { el.textContent = el.dataset.es; });
+    root.querySelectorAll("[data-es-ph]").forEach((el) => { el.placeholder = el.dataset.esPh; });
+    document.documentElement.lang = "es";
+  }
   const setToken = (t) => store.set("ctg_token", t);
   const api = async (url, body) => {
     const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -19,18 +28,22 @@ const CTG = (() => {
   function header(active) {
     const t = token();
     const links = [
-      ["impact", "/", "Live impact"],
-      ["shop", "/shop", "Members' shop"],
-      ...(t ? [["me", "/me/" + t, "My dashboard"]] : []),
-      ["give", "/give", "Give monthly"],
+      ["impact", "/", L("Live impact", "Impacto en vivo")],
+      ["shop", "/shop", L("Members' shop", "Tienda de miembros")],
+      ...(t ? [["me", "/me/" + t, L("My dashboard", "Mi panel")]] : []),
+      ["give", "/give", L("Give monthly", "Dona mensual")],
     ];
     document.body.insertAdjacentHTML("afterbegin", `
-      <div class="note">Hackathon prototype · test mode, no real charges · independent project, not affiliated with or endorsed by Make the Road New York</div>
+      <div class="note">${L("Hackathon prototype · test mode, no real charges · independent project, not affiliated with or endorsed by Make the Road New York", "Prototipo de hackathon · modo de prueba, sin cargos reales · proyecto independiente, sin afiliación ni respaldo de Make the Road New York")}</div>
       <header class="site"><div class="wrap">
-        <a class="logo" href="/"><b>CLOSE THE GAP</b><span>for Make the Road NY</span></a>
-        <nav class="nav">${links.map(([k, h, l]) => `<a href="${h}" class="${k === "give" ? "cta" : ""} ${k === active ? "on" : ""}">${l}</a>`).join("")}</nav>
+        <a class="logo" href="/"><b>CLOSE THE GAP</b><span>${L("for Make the Road NY", "para Make the Road NY")}</span></a>
+        <nav class="nav">${links.map(([k, h, l]) => `<a href="${h}" class="${k === "give" ? "cta" : ""} ${k === active ? "on" : ""}">${l}</a>`).join("")}<button type="button" class="langbtn" id="langBtn" aria-label="${L("Cambiar a español", "Switch to English")}">${L("ES", "EN")}</button></nav>
       </div></header>`);
-    document.body.insertAdjacentHTML("beforeend", `<footer><div class="wrap">Financial data: IRS Form 990 filings via <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a> (EIN 11-3344389), loaded live. Tax notes follow the IRS 2026 non-itemizer deduction ($1,000 single, $2,000 joint); not tax advice. Shop purchases are not tax-deductible donations. To give to Make the Road directly, visit <a href="https://maketheroadny.org/ways-to-give/" target="_blank" rel="noopener">maketheroadny.org</a>.</div></footer>`);
+    document.body.insertAdjacentHTML("beforeend", `<footer><div class="wrap">${L(
+      `Financial data: IRS Form 990 filings via <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a> (EIN 11-3344389), loaded live. Tax notes follow the IRS 2026 non-itemizer deduction ($1,000 single, $2,000 married filing jointly); not tax advice. Perks are optional; choosing one may reduce your deductible amount. Shop purchases are not tax-deductible donations. Points are recognition only and have no cash value. To give to Make the Road directly, visit <a href="https://maketheroadny.org/ways-to-give/" target="_blank" rel="noopener">maketheroadny.org</a>.`,
+      `Datos financieros: declaraciones del IRS (Formulario 990) vía <a href="https://projects.propublica.org/nonprofits/organizations/113344389" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a> (EIN 11-3344389), cargadas en vivo. Las notas de impuestos siguen la deducción 2026 para quienes no detallan ($1,000 individual, $2,000 casados declarando juntos); no es asesoría fiscal. Los obsequios son opcionales; elegir uno puede reducir tu monto deducible. Las compras en la tienda no son donaciones deducibles. Los puntos son solo un reconocimiento y no tienen valor en efectivo. Para donar directamente a Make the Road, visita <a href="https://maketheroadny.org/ways-to-give/" target="_blank" rel="noopener">maketheroadny.org</a>.`)}</div></footer>`);
+    document.getElementById("langBtn").onclick = () => { store.set("ctg_lang", lang() === "es" ? "en" : "es"); location.reload(); };
+    translate();
   }
 
   // Simple product illustrations (inline SVG).
@@ -43,5 +56,5 @@ const CTG = (() => {
     patch: `<svg viewBox="0 0 200 150"><circle cx="100" cy="75" r="56" fill="#e8836a" stroke="#111418" stroke-width="3"/><circle cx="100" cy="75" r="46" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="100" y="64" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="8" fill="#fff">CLOSE THE GAP</text><text x="100" y="86" text-anchor="middle" font-family="Archivo, Arial Black, Arial, sans-serif" font-weight="900" font-size="22" fill="#fff">YEAR 2</text><text x="100" y="100" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="8" fill="#fff">2026 · 2027</text></svg>`,
     wall: `<svg viewBox="0 0 200 150"><rect x="46" y="18" width="108" height="116" rx="4" fill="#111418"/><rect x="56" y="28" width="88" height="96" fill="#fffdf6"/><text x="100" y="50" text-anchor="middle" font-family="Archivo, Arial Black, Arial, sans-serif" font-weight="900" font-size="11" fill="#111418">THANK YOU</text>${[64, 76, 88, 100].map((y) => `<line x1="68" x2="132" y1="${y}" y2="${y}" stroke="#d8d2c4" stroke-width="3"/>`).join("")}<text x="100" y="116" text-anchor="middle" font-family="Archivo, Arial Black, Arial, sans-serif" font-weight="800" font-size="9" fill="#0e7c78">CIRCLE MEMBER</text></svg>`,
   };
-  return { esc, usd, usdM, store, token, setToken, api, header, ART };
+  return { esc, usd, usdM, store, token, setToken, api, header, ART, lang, L, translate };
 })();

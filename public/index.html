@@ -5,71 +5,211 @@
 <title>Live impact · Close the Gap</title>
 <link rel="stylesheet" href="/style.css">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;align-items:center;padding:38px 0 20px}
-@media(max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
-.hero p{font-size:18px;max-width:560px}
-.kpis{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0}
-.kpi .big{font-size:36px}
-.kpi .xs{color:var(--mut);font-weight:600}
-#chart{width:100%;height:280px;display:block}
-#chart text{font:12px Inter,sans-serif;fill:var(--mut)}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:10px}
-.how .n{width:32px;height:32px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-family:Archivo;font-weight:900;margin-bottom:10px}
-.dark{background:var(--ink);color:#fff;border-radius:var(--r);padding:26px;margin-top:26px}
-.dark .mut{color:#b9bcc2}
+.hero{background:var(--ink);color:#fff;padding:40px 0 110px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center}
+@media(max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;background:#ffffff14;border-radius:999px;padding:5px 12px;margin-bottom:16px}
+.live i{width:8px;height:8px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 0 0 #ff5a4e88;animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px #ff5a4e00}100%{box-shadow:0 0 0 0 #ff5a4e00}}
+.hero h1{font-size:clamp(38px,5.4vw,62px)}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p{color:#d5d7dc;font-size:17px;max-width:560px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn.outline{background:transparent;border-color:#fff6;color:#fff}
+.gcard{background:#fff;color:var(--ink);border-radius:16px;padding:20px;border:4px solid #e9e6de}
+.gcard .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.gcard .cell{background:#f4f2ec;border-radius:10px;padding:10px 12px}
+.gcard .cell .xs{color:var(--mut)}
+.gcard .cell b{display:block}
+.gbar{height:8px;background:#e8e4da;border-radius:999px;overflow:hidden;margin:6px 0}.gbar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:-76px;position:relative}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat .big{font-size:34px}
+.stat .lab{font-size:14px;font-weight:600;margin-top:6px}
+.stat .src{font-size:11px;color:var(--mut);margin-top:4px}
+.stat .src a{color:var(--mut)}
+.stat.y{background:var(--yellow);border-color:var(--yellow)}
+.stat.y .src{color:#5b4300}
+section.s{margin-top:46px}
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:880px){.split{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:inline-flex;background:#e9e5db;border-radius:999px;padding:4px;gap:2px}
+.tabs button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;font:700 13px Inter;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff}
+.feed{display:grid;gap:10px;margin-top:10px}
+.ev{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ev:first-child{background:#fff7dc;border-color:#f2d27a}
+.ev .t{font-size:11px;font-weight:800;color:#fff;border-radius:5px;padding:4px 6px;text-align:center}
+.ev b{font-weight:600;font-size:15px;display:block}
+.ev .xs{color:var(--mut)}
+.reports{background:var(--ink);color:#fff;border-radius:16px;padding:18px}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;padding:11px 13px;margin-top:8px}
+.rep b{font-size:14px;display:block}.rep .xs{color:#b9bcc2}
+.rep.wrapd{background:#3a2f0b;border-color:#6b5414}.rep.wrapd .xs{color:var(--yellow)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px}
+.chk input{width:18px;height:18px;min-height:0;accent-color:var(--yellow)}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:14px}
+.prog{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:64px}
+.prog b{display:block;font-size:14px}.prog span{font-size:12px;color:var(--mut)}
+.prog.on{background:var(--ink);color:#fff;border-color:var(--ink)}.prog.on span{color:#b9bcc2}
+.pdet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:14px}
+@media(max-width:760px){.pdet{grid-template-columns:minmax(0,1fr)}}
+.fact{background:#f4f2ec;border-radius:10px;padding:14px;font-size:14px}
+#chart{width:100%;height:260px;display:block}#chart text{font:12px Inter,sans-serif;fill:var(--mut)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ctaband{background:var(--yellow);border-radius:18px;padding:30px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:46px}
+.ctaband p{max-width:560px;margin:0}
 </style>
 </head>
 <body>
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="live"><i></i><span data-es="EN VIVO · LIVE">LIVE · EN VIVO</span></div>
+    <h1><span data-es="Tu apoyo está funcionando">Your support is working</span> <em data-es="ahora mismo.">right now.</em></h1>
+    <p data-es="Sigue lo que hacen los miembros de Close the Gap por Make the Road New York, a medida que sucede. Este es el trabajo que tu donación mantiene en marcha en NYC, Long Island y Westchester.">Follow what Close the Gap members are doing for Make the Road New York, as it happens. This is the work your gift keeps going across NYC, Long Island and Westchester.</p>
+    <div class="btns"><a class="btn y" href="/give" data-es="Renovar mi donación mensual">Renew my monthly gift</a><a class="btn outline" href="#feed" data-es="Ver la actividad en vivo">See the live feed</a></div>
+  </div>
+  <div class="gcard" id="gcard">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="xs" style="font-weight:800;color:var(--mut)" data-es="TUS DONACIONES">YOUR GIVING</span><span class="tag" id="gTag" style="display:none" data-es="VISTA DE EJEMPLO">SAMPLE DONOR VIEW</span></div>
+    <h3 id="gHello" style="margin:8px 0 0;font-size:22px">…</h3>
+    <div class="row">
+      <div class="cell"><span class="xs" data-es="Nivel">Tier</span><b id="gTier">–</b></div>
+      <div class="cell"><span class="xs" data-es="Donando desde">Giving since</span><b id="gSince">–</b></div>
+      <div class="cell"><span class="xs" data-es="Racha">Streak</span><b id="gStreak">–</b></div>
+      <div class="cell"><span class="xs" data-es="Puntos">Points</span><b id="gPoints">–</b></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span id="gNext">–</span><span id="gPct"></span></div>
+    <div class="gbar"><i id="gBar" style="width:0"></i></div>
+    <div class="xs mut" id="gHint"></div>
+    <a class="btn" id="gBtn" href="/shop" style="width:100%;margin-top:14px" data-es="Ver tus exclusivos">See your exclusives</a>
+  </div>
+</div></section>
+
 <main class="wrap">
-  <section class="hero">
+  <div class="stats">
+    <div class="stat"><div class="big">28,000+</div><div class="lab" data-es="miembros inmigrantes y de clase trabajadora">immigrant and working-class members</div><div class="src"><span data-es="Fuente:">Source:</span> <a href="https://donate.maketheroadny.org/campaign/645270/donate" target="_blank" rel="noopener">maketheroadny.org</a></div></div>
+    <div class="stat"><div class="big">30,000</div><div class="lab" data-es="personas atendidas cada año">people served every year</div><div class="src"><span data-es="Fuente:">Source:</span> <a href="https://maketheroadny.org/our-model" target="_blank" rel="noopener">maketheroadny.org</a></div></div>
+    <div class="stat"><div class="big">24,298</div><div class="lab" data-es="neoyorquinos ayudados por servicios legales (año fiscal 2024)">New Yorkers helped by legal services (FY2024)</div><div class="src"><span data-es="Fuente:">Source:</span> <a href="https://iola.org/all-documents/grantees/administration-of-justice/2024/396-make-the-road-2024" target="_blank" rel="noopener">IOLA grantee report</a></div></div>
+    <div class="stat y"><div class="big" id="mGiven">–</div><div class="lab" id="mLab" data-es="donado por miembros este mes">given by members this month</div><div class="src" data-es="EN VIVO · desde la base de datos de la campaña">LIVE · from the campaign database</div></div>
+  </div>
+
+  <section class="s split" id="feed">
     <div>
-      <div class="eyebrow">LIVE IMPACT · IMPACTO EN VIVO</div>
-      <h1 id="headline">Make the Road's budget shrank. Members can close the gap.</h1>
-      <p class="mut" id="sub">Revenue and expenses from Make the Road New York's IRS filings, loaded live.</p>
-      <div class="kpis">
-        <div class="kpi"><div class="big" id="kDrop">–</div><div class="xs" id="kDropL">revenue lost since peak</div></div>
-        <div class="kpi"><div class="big hl-t" id="kMembers">–</div><div class="xs">active members</div></div>
-        <div class="kpi"><div class="big" id="kAnnual">–</div><div class="xs">a year from members</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0" data-es="Sucediendo ahora">Happening now</h2>
+        <div class="tabs" id="tabs"><button class="on" data-r="now" data-es="Ahora">Now</button><button data-r="week" data-es="Esta semana">This week</button><button data-r="month" data-es="Este mes">This month</button></div>
       </div>
-      <div class="bar"><i id="goalBar" style="width:0"></i></div>
-      <p class="sm mut" id="goalNote">Toward a first goal of $1M a year from members</p>
-      <a class="btn y" href="/give" style="margin-top:8px">Give monthly</a>
+      <p class="xs mut" data-es="Actividad en vivo de la campaña · anónima para proteger a los miembros">Live campaign activity · anonymized to protect members</p>
+      <div class="feed" id="feedList"><p class="mut sm">…</p></div>
     </div>
-    <div class="card">
-      <div class="legend"><span><i style="background:var(--red)"></i>Revenue</span><span><i style="background:var(--ink)"></i>Expenses</span></div>
-      <svg id="chart" role="img" aria-label="Revenue and expenses by year"></svg>
-      <p class="xs mut" id="src">Source: IRS Form 990 via ProPublica Nonprofit Explorer API.</p>
-    </div>
+    <aside class="reports">
+      <h3 style="margin:0" data-es="Informes anteriores">Past reports</h3>
+      <div class="xs" style="color:#b9bcc2" data-es="Calculados con datos en vivo de la campaña">Built from live campaign data</div>
+      <div id="reps"></div>
+      <div class="rep wrapd"><div><b data-es="Tu 2026, en resumen">Your 2026, wrapped</b><div class="xs" data-es="Listo el 31 de dic.">Ready Dec 31</div></div><span>›</span></div>
+      <label class="chk"><input type="checkbox" id="emailPref"><span id="emailLab" data-es="Avísame por correo cuando haya un nuevo informe">Email me when a new report is ready</span></label>
+      <div class="xs" style="color:#8f939a;margin-top:4px" data-es="Prototipo: la preferencia se guarda, aún no se envían correos.">Prototype: your choice is saved; no emails are sent yet.</div>
+    </aside>
   </section>
 
-  <section>
-    <h2>How members close the gap</h2>
-    <div class="how">
-      <div class="card"><div class="n">1</div><h3>Give monthly</h3><p class="sm mut">Steady gifts don't depend on budget fights. 3,400 members at $25 a month add up to about $1M a year.</p></div>
-      <div class="card"><div class="n">2</div><h3>Get matched</h3><p class="sm mut" id="matchTxt">A matching pool doubles each new member's first gift.</p></div>
-      <div class="card"><div class="n">3</div><h3>Deduct it in 2026</h3><p class="sm mut">New this year: deduct up to $1,000 ($2,000 joint) in cash gifts without itemizing. Give by Dec 31.</p></div>
-      <div class="card"><div class="n">4</div><h3>Unlock the shop</h3><p class="sm mut">Each tier unlocks members-only gear, and inviting friends moves you up.</p></div>
-    </div>
+  <section class="s">
+    <h2 data-es="A dónde va tu donación">Where your gift goes</h2>
+    <p class="mut" style="margin:0" data-es="Siete programas. Elige uno para ver lo que hace.">Seven programs. Pick one to see what it does.</p>
+    <div class="progs" id="progs"></div>
+    <div class="card pdet" id="pdet"></div>
   </section>
 
-  <section class="dark">
-    <div class="eyebrow" style="color:var(--yellow)">FOR STAFF</div>
-    <h2>An AI assistant that knows who's slipping away</h2>
-    <p class="mut">Staff connect this site's MCP server to Claude, then ask things like "Who's at risk of leaving? Draft their nudges in Spanish" or "Find open federal grants for adult English classes." Claude pulls live data from Supabase, ProPublica and Grants.gov. Nothing is sent without a person approving it.</p>
+  <section class="s card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+      <div><h2 style="margin:0" id="gapHead" data-es="La brecha">The gap</h2><p class="sm mut" style="margin:6px 0 0" id="gapSub"></p></div>
+      <div class="legend"><span><i style="background:var(--red)"></i><span data-es="Ingresos">Revenue</span></span><span><i style="background:var(--ink)"></i><span data-es="Gastos">Expenses</span></span></div>
+    </div>
+    <svg id="chart" role="img" aria-label="Revenue and expenses by fiscal year"></svg>
+    <p class="xs mut" data-es="Años fiscales de las declaraciones del IRS (Formulario 990), cargados en vivo desde ProPublica. Las declaraciones se publican con 1 a 2 años de retraso.">Fiscal years from IRS Form 990 filings, loaded live from ProPublica. Filings are published 1–2 years after the year ends.</p>
+  </section>
+
+  <section class="ctaband">
+    <div><h2 style="margin:0 0 6px" data-es="Mantén el camino abierto.">Keep the road open.</h2><p data-es="Las donaciones mensuales mantienen los programas estables todo el año. Cada nivel que alcanzas desbloquea más de la tienda de miembros.">Monthly gifts keep programs steady through the year. Every tier you reach unlocks more of the members' shop.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/give" data-es="Dona mensual">Give monthly</a><a class="btn ghost" href="/shop" data-es="Exclusivos de la tienda">Shop exclusives</a></div>
   </section>
 </main>
 <script src="/app.js"></script>
 <script>
 {
-const { usd, usdM, esc, api } = CTG;
+const { esc, usd, usdM, api, token, L, lang } = CTG;
 CTG.header("impact");
 const $ = (id) => document.getElementById(id);
+const TAGC = { member: "#0e7c78", legal: "#111418", health: "#2f7d6d", literacy: "#b4572e", youth: "#6d4bb3", organizing: "#c8321f", civic: "#5a5a14", leadership: "#33415c", general: "#5f6368", mission: "#7a5600", shop: "#8a5a9e" };
+let PROGRAMS = [], me = null, demo = false, years = [];
+const tagName = (t) => {
+  const SHORT = { legal: ["Legal", "Legal"], health: ["Health", "Salud"], literacy: ["Literacy", "Alfabetización"], youth: ["Youth", "Jóvenes"], organizing: ["Organizing", "Organización"], civic: ["Civic", "Cívica"], leadership: ["Leadership", "Liderazgo"] };
+  if (SHORT[t]) return L(...SHORT[t]);
+  return { member: L("Member", "Miembro"), mission: L("Mission", "Misión"), shop: L("Shop", "Tienda"), general: L("General", "General") }[t] || t;
+};
+const ago = (iso) => {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 6e4));
+  if (m < 1) return L("just now", "ahora mismo");
+  if (m < 60) return L(`${m} min ago`, `hace ${m} min`);
+  const h = Math.round(m / 60); if (h < 24) return L(`${h} h ago`, `hace ${h} h`);
+  const d = Math.round(h / 24); return L(`${d} day${d === 1 ? "" : "s"} ago`, `hace ${d} día${d === 1 ? "" : "s"}`);
+};
+const tierEs = { Supporter: "Simpatizante", Sustainer: "Sostenedor", Champion: "Campeón", Circle: "Círculo" };
+const tierName = (n) => L(n, tierEs[n] || n);
+
+function renderGiving() {
+  if (!me) return;
+  $("gTag").style.display = demo ? "inline-block" : "none";
+  $("gHello").textContent = L("Hola, ", "Hola, ") + me.name.split(" ")[0];
+  $("gTier").textContent = tierName(me.tier.name);
+  $("gSince").textContent = new Date(me.member_since).getFullYear();
+  $("gStreak").textContent = L(`${me.streak} mo`, `${me.streak} meses`);
+  $("gPoints").textContent = me.points.total.toLocaleString();
+  if (me.progress.next) {
+    $("gNext").textContent = L("Next tier: ", "Siguiente nivel: ") + tierName(me.progress.next);
+    $("gPct").textContent = me.progress.pct + "%";
+    $("gBar").style.width = me.progress.pct + "%";
+    $("gHint").textContent = me.tier.next ? L(me.tier.next + ".", "") : "";
+    if (lang() === "es") $("gHint").textContent = { Champion: "Dona $50+/mes o invita a 3 amigos para ser Campeón y desbloquear la sudadera.", Circle: "Dona $100+/mes para unirte al Círculo.", Sustainer: "Empieza una donación mensual para ser Sostenedor." }[me.progress.next] || "";
+    else if (me.progress.next === "Champion") $("gHint").textContent = "Reach Champion to unlock the Members hoodie.";
+  } else { $("gNext").textContent = L("Top tier reached", "Nivel máximo alcanzado"); $("gPct").textContent = "100%"; $("gBar").style.width = "100%"; }
+  $("gBtn").href = demo ? "/shop" : "/shop";
+  const pref = $("emailPref");
+  pref.checked = !!me.report_emails;
+  pref.disabled = demo;
+  if (demo) $("emailLab").textContent = L("Email me when a new report is ready (members only)", "Avísame por correo cuando haya un nuevo informe (solo miembros)");
+}
+
+async function loadFeed(range) {
+  try {
+    const ev = await api("/api/feed?range=" + range);
+    $("feedList").innerHTML = ev.length ? ev.map((e) => `<div class="ev"><span class="t" style="background:${TAGC[e.tag] || "#5f6368"}">${esc(tagName(e.tag))}</span><div><b>${esc(lang() === "es" ? e.es : e.en)}</b><span class="xs">${esc(ago(e.at))}</span></div></div>`).join("")
+      : `<p class="mut sm">${L("No activity in this window yet. Be the first: give or invite a friend.", "Aún no hay actividad en este periodo. Sé el primero: dona o invita a un amigo.")}</p>`;
+  } catch (e) { $("feedList").innerHTML = `<p class="mut sm">${esc(L("Live feed unavailable: ", "Actividad no disponible: ") + e.message)}</p>`; }
+}
+async function loadReports() {
+  try {
+    const r = await api("/api/reports");
+    const fmt = (iso, o) => new Date(iso).toLocaleDateString(lang() === "es" ? "es-US" : "en-US", { timeZone: "UTC", ...o });
+    $("reps").innerHTML = r.map((x, i) => {
+      const end = new Date(new Date(x.end) - 864e5).toISOString();
+      const title = x.kind === "week"
+        ? (i === 0 ? L("This week", "Esta semana") + " · " : L("Week of ", "Semana del ")) + fmt(x.start, { month: "short", day: "numeric" }) + "–" + fmt(end, { day: "numeric" })
+        : fmt(x.start, { month: "long", year: "numeric" });
+      return `<div class="rep"><div><b>${esc(title)}</b><div class="xs">${esc(usd(x.given))} ${L("given", "donados")} · ${x.gifts} ${L("gifts", "donaciones")} · ${x.new_members} ${x.new_members === 1 ? L("new member", "nuevo miembro") : L("new members", "nuevos miembros")}</div></div><span>›</span></div>`;
+    }).join("");
+  } catch (e) { $("reps").innerHTML = `<p class="xs" style="color:#b9bcc2">${esc(e.message)}</p>`; }
+}
+function renderProgs(sel) {
+  $("progs").innerHTML = PROGRAMS.map((p) => `<button type="button" class="prog ${p.id === sel ? "on" : ""}" data-p="${esc(p.id)}"><b>${esc(p[lang()])}</b><span>${esc(lang() === "es" ? p.en : p.es)}</span></button>`).join("");
+  const p = PROGRAMS.find((x) => x.id === sel);
+  const fact = lang() === "es" ? p.fact_es : p.fact_en;
+  $("pdet").innerHTML = `<div><div class="eyebrow">${esc(lang() === "es" ? p.en : p.es)}</div><h2>${esc(p[lang()])}</h2><p class="mut" style="margin:0">${esc(lang() === "es" ? p.d_es : p.d_en)}</p><a class="btn y sm" style="margin-top:14px" href="/give?program=${esc(p.id)}">${L("Give to this program", "Dona a este programa")}</a></div>
+    <div class="fact"><b>${L("By the numbers", "En cifras")}</b><div style="margin-top:4px">${fact ? esc(fact) : L("Make the Road hasn't published a yearly figure for this program on its site.", "Make the Road no ha publicado una cifra anual para este programa en su sitio.")}</div><div class="xs" style="margin-top:6px"><a href="${esc(p.src)}" target="_blank" rel="noopener">${L("Source", "Fuente")}</a></div></div>`;
+}
 const svg = $("chart");
-let years = [];
 function draw() {
   if (!years.length) return;
-  const W = svg.clientWidth || 600, H = 280, P = { l: 46, r: 12, t: 12, b: 26 };
+  const W = svg.clientWidth || 600, H = 260, P = { l: 46, r: 24, t: 12, b: 26 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const max = Math.ceil(Math.max(...years.flatMap((y) => [y.revenue, y.expenses])) / 1e7) * 1e7;
   const x = (i) => P.l + (i * (W - P.l - P.r)) / (years.length - 1);
@@ -77,28 +217,35 @@ function draw() {
   let s = "";
   for (let v = 0; v <= max; v += 1e7) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e3dfd5"/><text x="0" y="${y(v) + 4}">$${v / 1e6}M</text>`;
   const step = W < 420 ? 2 : 1;
-  years.forEach((d, i) => { if (i % step === 0 || i === years.length - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(d.year)}</text>`; });
+  years.forEach((d, i) => { if (i % step === 0 || i === years.length - 1) s += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">FY${esc(String(d.year).slice(2))}</text>`; });
   const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" points="${years.map((d, i) => `${x(i)},${y(d[k])}`).join(" ")}"/>` + years.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="4.5" fill="#fff" stroke="${c}" stroke-width="3"/>`).join("");
   svg.innerHTML = s + line("expenses", "#111418") + line("revenue", "#c8321f");
 }
 const ro = new ResizeObserver(draw); ro.observe(svg);
+
+$("tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === b)); loadFeed(b.dataset.r); };
+$("progs").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) renderProgs(b.dataset.p); };
+$("emailPref").onchange = async (e) => { try { await api("/api/report-pref", { token: token(), on: e.target.checked }); } catch (err) { e.target.checked = !e.target.checked; } };
+
 (async () => {
+  try { PROGRAMS = await api("/api/programs"); renderProgs("legal"); } catch {}
+  loadFeed("now"); loadReports();
+  try { const m = await api("/api/month"); $("mGiven").textContent = usd(m.given_this_month); $("mLab").textContent = L(`given by members this month · ${m.gifts_this_month} gifts`, `donado por miembros este mes · ${m.gifts_this_month} donaciones`); }
+  catch { $("mGiven").textContent = "—"; $("mLab").textContent = L("live member totals unavailable", "totales en vivo no disponibles"); }
+  try {
+    if (token()) me = await api("/api/me/" + encodeURIComponent(token()));
+  } catch {}
+  if (!me) { try { const d = await api("/api/demo-member"); me = await api("/api/me/" + encodeURIComponent(d.token)); demo = true; } catch {} }
+  if (me) renderGiving(); else { $("gHello").textContent = L("Become a member", "Hazte miembro"); $("gBtn").href = "/give"; $("gBtn").textContent = L("Give monthly", "Dona mensual"); }
   try {
     const g = await api("/api/gap");
     years = g.years; draw();
-    $("kDrop").textContent = usdM(g.revenue_drop_from_peak);
-    $("kDropL").textContent = `revenue lost since ${g.peak_year} (${usdM(g.peak_revenue)} → ${usdM(g.latest_revenue)})`;
-    $("headline").textContent = `Revenue is down ${usdM(g.revenue_drop_from_peak)} since ${g.peak_year}. Members can close the gap.`;
-    $("sub").textContent = `In ${g.latest_year}, Make the Road New York spent ${usdM(g.latest_expenses)} and took in ${usdM(g.latest_revenue)}. Figures from its IRS filings, loaded live from ProPublica.`;
-  } catch (e) { $("src").textContent = "Couldn't load live IRS data right now."; }
-  try {
-    const p = await api("/api/progress");
-    $("kMembers").textContent = p.members_active;
-    $("kAnnual").textContent = usd(p.annualized_recurring);
-    $("goalBar").style.width = Math.min(100, (p.annualized_recurring / 1e6) * 100).toFixed(1) + "%";
-    const m = p.match_pools[0];
-    if (m) $("matchTxt").textContent = `${m.funder} doubles each new member's first gift. ${usd(m.remaining)} of ${usd(m.pool)} left.`;
-  } catch (e) { $("goalNote").textContent = "Member totals are unavailable right now."; }
+    const fy = (y) => "FY" + y;
+    $("gapHead").textContent = L(`The gap: revenue down ${usdM(g.revenue_drop_from_peak)}`, `La brecha: ingresos bajaron ${usdM(g.revenue_drop_from_peak)}`);
+    $("gapSub").textContent = L(
+      `${fy(g.peak_year)} vs ${fy(g.latest_year)} IRS filings: ${usdM(g.peak_revenue)} → ${usdM(g.latest_revenue)}. In ${fy(g.latest_year)}, expenses were ${usdM(g.latest_expenses)}.`,
+      `Declaraciones del IRS ${fy(g.peak_year)} vs ${fy(g.latest_year)}: ${usdM(g.peak_revenue)} → ${usdM(g.latest_revenue)}. En ${fy(g.latest_year)}, los gastos fueron ${usdM(g.latest_expenses)}.`);
+  } catch { $("gapSub").textContent = L("Live IRS data unavailable right now.", "Datos del IRS no disponibles en este momento."); }
 })();
 }
 </script>

@@ -27,6 +27,7 @@ h3{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .nav a{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid #fff3;color:#fff}
 .nav a.on{background:#fff;color:var(--ink);border-color:#fff}
+.langbtn{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #fff3;background:transparent;color:#fff;font:800 13px Inter;cursor:pointer}
 .nav a.cta{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
 
 /* controls */

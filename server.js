@@ -6,6 +6,7 @@ import Stripe from "stripe";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import * as data from "./lib/data.js";
 import { buildMcpServer } from "./lib/mcp.js";
+import * as extra from "./lib/extra.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -40,7 +41,7 @@ app.get("/api/inviter/:code", api(async (req) => {
 }));
 
 app.post("/api/join", api(async (req) => {
-  const { name, email, amount, language, filing_status, ref, kind } = req.body || {};
+  const { name, email, amount, language, filing_status, ref, kind, program } = req.body || {};
   const once = kind === "one_time";
   if (!name || !email || !amount) throw new Error("Name, email and amount are required");
   if (stripe) {
@@ -56,13 +57,13 @@ app.post("/api/join", api(async (req) => {
           product_data: { name: once ? "Close the Gap gift (TEST MODE)" : "Close the Gap monthly membership (TEST MODE)" },
         },
       }],
-      metadata: { name, email, amount: String(amount), language: language || "en", filing_status: filing_status || "single", ref: ref || "", kind: once ? "one_time" : "monthly" },
+      metadata: { name, email, amount: String(amount), language: language || "en", filing_status: filing_status || "single", ref: ref || "", kind: once ? "one_time" : "monthly", program: program || "general" },
       success_url: `${baseUrl(req)}/api/stripe/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl(req)}/#join`,
     });
     return { redirect: session.url };
   }
-  const r = await data.recordGift({ name, email, amount, language, filing_status, ref, kind, payment_ref: "test-mode-no-stripe" });
+  const r = await data.recordGift({ name, email, amount, language, filing_status, ref, kind, program, payment_ref: "test-mode-no-stripe" });
   return { redirect: `/me/${r.token}?welcome=1&matched=${r.matched}` };
 }));
 
@@ -81,10 +82,17 @@ app.get("/api/stripe/return", async (req, res) => {
 });
 
 app.get("/api/me/:token", api(async (req) => {
-  const d = await data.getDonorDashboard({ token: req.params.token });
+  const d = await extra.getMember(req.params.token);
   if (!d) throw new Error("Member not found");
   return d;
 }));
+
+app.get("/api/programs", (req, res) => res.json(extra.PROGRAMS));
+app.get("/api/feed", api((req) => extra.getFeed(String(req.query.range || "now"))));
+app.get("/api/reports", api(() => extra.getReports()));
+app.get("/api/month", api(() => extra.getMonthStats()));
+app.post("/api/skip", api((req) => extra.skipPerk(String(req.body?.token || ""), String(req.body?.id || ""))));
+app.post("/api/report-pref", api((req) => extra.setReportEmails(String(req.body?.token || ""), req.body?.on)));
 
 // Demo: opens a seeded TEST member (never a real donor) so judges can try the shop.
 app.get("/api/demo-member", api(async () => {
